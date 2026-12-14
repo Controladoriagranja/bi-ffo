@@ -5,14 +5,28 @@ window.PlanoManual=(()=>{
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const num=v=>typeof v==='number'&&Number.isFinite(v)?v:null,fmt=(v,pct=false)=>num(v)===null?'—':v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+(pct?'%':'');
  const day=v=>String(v).slice(0,10).split('-').reverse().join('/');
- let consultation='loading';
+ let consultation='loading',sort={column:null,direction:1};
  let state={plan:null,raw:null},collapsed=new Set(),expanded=true;
  const rangeLabel=r=>day(r.start)+' a '+day(r.end),pctColumns=new Set([3,6,7]);
  function material(){return {value:state.resumo?.materia_prima??null,rows:state.raw?.items||[],reason:state.resumo?.situacao==='PROVISORIO_SEM_VINCULO_PRODUTO_MP'?'':state.resumo?.situacao||(consultation==='error'?'Rendimento indisponível: falha na consulta.':consultation==='loading'?'Consultando dados…':'Nenhuma carga disponível para o período.')};}
+ function ordered(rows){
+  if(sort.column===null)return rows;
+  const level=r=>({family:0,category:1,product:2}[r.kind]??2);
+  const compare=(a,b)=>{
+   const x=sort.column===0?a.row.label:a.row.values[sort.column-1],y=sort.column===0?b.row.label:b.row.values[sort.column-1];
+   if(x==null||y==null)return x==null?(y==null?a.index-b.index:1):-1;
+   return (typeof x==='number'&&typeof y==='number'?x-y:String(x).localeCompare(String(y),'pt-BR',{numeric:true}))*sort.direction||a.index-b.index;
+  };
+  const roots=[],stack=[];
+  rows.forEach((row,index)=>{const node={row,index,children:[]};while(stack.length&&level(stack.at(-1).row)>=level(row))stack.pop();(stack.length?stack.at(-1).children:roots).push(node);stack.push(node);});
+  function flatten(nodes){return nodes.sort(compare).flatMap(n=>[n.row,...flatten(n.children)]);}
+  return flatten(roots);
+ }
+ function headings(headers){return '<tr>'+['Plano Produção (Produto)',...headers].map((h,i)=>'<th scope="col" aria-sort="'+(sort.column===i?(sort.direction===1?'ascending':'descending'):'none')+'"><button type="button" class="pm-sort-button" data-sort="'+i+'" title="Ordenar por '+esc(h)+'">'+esc(h)+' <span aria-hidden="true" class="pm-sort-arrow">'+(sort.column===i?(sort.direction===1?'↑':'↓'):'↕')+'</span></button></th>').join('')+'</tr>';}
  function render(){
   const p=state.plan,selected=$('group').value,search=key($('search').value),materialTotal=material();
-  $('plan').querySelector('thead').innerHTML='<tr><th scope="col">Plano Produção (Produto)</th>'+(p?.headers||['Plano Mestre','Plano Ajustado','Ajuste','% Partic','Plano Até','Produção Até','% Produção','% Real','Diferença Plano x Ajuste','Média Atual']).map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr>';
-  const items=p?.items.filter(r=>(!selected||r.group===selected)&&(!search||key(r.label).includes(search)))||[];
+  $('plan').querySelector('thead').innerHTML=headings(p?.headers||['Plano Mestre','Plano Ajustado','Ajuste','% Partic','Plano Até','Produção Até','% Produção','% Real','Diferença Plano x Ajuste','Média Atual']);
+  const items=ordered(p?.items||[]).filter(r=>(!selected||r.group===selected)&&(!search||key(r.label).includes(search)));
   $('plan').querySelector('tbody').innerHTML=p?items.map(r=>{
    if(r.kind!=='family'&&collapsed.has(r.group)&&!search)return '';
    const label=r.kind==='family'?'<button type="button" data-group="'+esc(r.group)+'" aria-expanded="'+!collapsed.has(r.group)+'">'+(collapsed.has(r.group)?'▸ ':'▾ ')+esc(r.label)+'</button>':esc(r.label);
@@ -48,9 +62,10 @@ window.PlanoManual=(()=>{
   $('rawTable').innerHTML='<thead><tr><th>Item</th><th>Descrição</th><th>UM</th><th>Ocorrências</th><th>Qtd.NF</th></tr></thead><tbody>'+[...grouped.values()].map(x=>'<tr><td>'+x.code+'</td><td>'+esc(x.label)+'</td><td>'+esc(x.unit)+'</td><td>'+x.count+'</td><td>'+fmt(x.qty)+'</td></tr>').join('')+'</tbody><tfoot><tr><th colspan="4">Total</th><td>'+fmt(rows.reduce((n,r)=>n+r.qty,0))+'</td></tr></tfoot>';$('raw').showModal();}
  $('upload').onclick=()=>$('files').click();$('files').onchange=()=>{if($('files').files.length)importFiles([...$('files').files]);};$('fx').onclick=()=>$('formula').showModal();$('rawOpen').onclick=openRaw;
  for(const el of document.querySelectorAll('[data-close]'))el.onclick=()=>el.closest('dialog').close();
- $('group').onchange=render;$('search').oninput=render;$('clear').onclick=()=>{$('group').value='';$('search').value='';collapsed.clear();expanded=true;$('expand').textContent='Recolher grupos';$('expand').setAttribute('aria-pressed','true');load();};
- $('plan').onclick=e=>{const b=e.target.closest('[data-group]');if(b){const g=b.dataset.group;if(collapsed.has(g))collapsed.delete(g);else collapsed.add(g);render();}};
+ $('group').onchange=render;$('search').oninput=render;$('clear').onclick=()=>{$('group').value='';$('search').value='';sort={column:null,direction:1};collapsed.clear();expanded=true;$('expand').textContent='Recolher grupos';$('expand').setAttribute('aria-pressed','true');load();};
+ $('plan').onclick=e=>{const sorter=e.target.closest('[data-sort]');if(sorter){const column=Number(sorter.dataset.sort);sort={column,direction:sort.column===column?-sort.direction:1};render();return;}const b=e.target.closest('[data-group]');if(b){const g=b.dataset.group;if(collapsed.has(g))collapsed.delete(g);else collapsed.add(g);render();}};
  $('expand').onclick=()=>{expanded=!expanded;collapsed=expanded?new Set():new Set(state.plan?.items.map(r=>r.group));$('expand').textContent=expanded?'Recolher grupos':'Expandir grupos';$('expand').setAttribute('aria-pressed',String(expanded));render();};
+ $('refresh').onclick=()=>load({ano:$('year').value,mes:$('month').value});
  $('theme').onclick=()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';};
  $('year').onchange=()=>load({ano:$('year').value});$('month').onchange=()=>load({ano:$('year').value,mes:$('month').value});
  load();return {material,importFiles};
