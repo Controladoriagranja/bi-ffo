@@ -68,3 +68,41 @@
 :root[data-theme=dark] .pm-report .pm-scroll tbody tr.pm-product:nth-child(odd)>*,:root[data-theme=dark] .pm-report .pm-scroll tbody tr.pm-total:nth-child(odd)>*{background:var(--secondary)}
 :root[data-theme=dark] .pm-report .pm-scroll .pm-section>th{background:#222e34;color:#b9cbd5}
 @media(max-width:767px){.pm-report .pm-scroll tr>:first-child{width:150px;min-width:150px;max-width:150px}.pm-report .pm-scroll .pm-section button{width:150px}.pm-report .pm-scroll th,.pm-report .pm-scroll td{padding:5px 7px;min-width:100px}}
+
+/* Filtros e períodos seguem os componentes do Cirúrgico, isolados no FFO. */
+.pm-filter-card{padding:14px;overflow:visible;position:relative;z-index:5}
+.pm-filter-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.pm-filter-head h2{font-size:12px;margin:0}
+.pm-filter-grid{display:grid;grid-template-columns:1.15fr .65fr 1fr 1.25fr 1.2fr 1.4fr;gap:10px 14px}
+.pm-filter-field{min-width:0;display:flex;flex-direction:column;gap:5px;font-size:11px;color:var(--muted-foreground)}
+.pm-filter-field select[hidden]{display:none!important}
+.pm-filter-field>input{width:100%;height:36px;min-height:36px;border:1px solid var(--input);border-radius:9px;background:var(--background);color:var(--foreground);font:inherit;font-size:12px;padding:0 10px}
+.pm-filter-field .checkbox-multiselect-trigger{min-height:36px;height:36px;font-size:12px}
+.pm-filter-field .checkbox-multiselect-panel{width:min(320px,calc(100vw - 32px));min-width:0;max-height:360px;z-index:200}
+.pm-filter-field .checkbox-multiselect-list{max-height:265px}
+.pm-filter-field .checkbox-option{display:flex;flex-direction:row;align-items:center;gap:9px}
+.pm-filter-field .checkbox-option input{width:16px;height:16px;min-height:0;padding:0;margin:0;flex:none}
+.pm-period-flags{display:inline-flex;gap:0;padding:3px;border:1px solid var(--border);border-radius:10px;background:var(--secondary);margin:0;flex:none}
+.pm-period-flags legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.pm-period-flags label{position:relative;display:inline-flex;justify-content:center;align-items:center;min-width:64px;padding:7px 13px;border:0;border-radius:7px;background:transparent;color:var(--muted-foreground);font-size:11px;font-weight:600;cursor:pointer}
+.pm-period-flags input{position:absolute;opacity:0;pointer-events:none;width:1px;height:1px;min-height:0;margin:0}
+.pm-period-flags label:has(input:checked){background:var(--card);color:var(--primary);box-shadow:0 1px 4px #0002}
+.pm-period-flags label:has(input:focus-visible){outline:2px solid var(--accent);outline-offset:1px}
+.pm-report .pm-scroll table{font-family:"Geist Variable","Geist",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+.pm-report .pm-scroll{--ffo-indicator:250px;--ffo-unit:65px;position:relative;isolation:isolate}
+.pm-report .pm-scroll thead{position:sticky;top:0;z-index:4;background:var(--card)}
+.pm-report .pm-scroll thead th{position:static;top:auto;vertical-align:middle}
+.pm-report .pm-scroll tr>:first-child{width:var(--ffo-indicator);min-width:var(--ffo-indicator);max-width:var(--ffo-indicator);left:0}
+.pm-report .pm-scroll tr:not(.pm-section)>:nth-child(2){position:sticky;left:var(--ffo-indicator);min-width:var(--ffo-unit);width:var(--ffo-unit);max-width:var(--ffo-unit);z-index:2;box-shadow:1px 0 var(--border);border-right:1px solid var(--primary)}
+.pm-report .pm-scroll thead tr>:first-child,.pm-report .pm-scroll thead tr>:nth-child(2){position:sticky;z-index:5;background:var(--card);border-top:0;border-left:0}
+.pm-report .pm-scroll tbody tr.pm-row-0>*{background:var(--card)!important}
+.pm-report .pm-scroll tbody tr.pm-row-1>*{background:var(--muted)!important}
+.pm-report .pm-scroll .pm-period-cell{min-width:110px;border-left:1px solid var(--primary)}
+.pm-report .pm-scroll tbody tr.pm-row-0>.pm-band-1{background:color-mix(in srgb,var(--card) 50%,var(--muted))!important}
+.pm-report .pm-scroll tbody tr.pm-row-1>.pm-band-1{background:var(--secondary)!important}
+.pm-report .pm-scroll thead .pm-band-0{background:var(--card)}
+.pm-report .pm-scroll thead .pm-band-1{background:var(--secondary)}
+.pm-report .pm-scroll .pm-section>th{position:static;width:auto;max-width:none;min-width:0;text-align:left}
+.pm-section>th>span{display:block;position:sticky;left:0;width:var(--ffo-indicator);text-align:center;font-size:11px;line-height:16px}
+@media(max-width:1150px){.pm-filter-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:767px){.pm-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pm-filter-head{align-items:center;gap:8px}.pm-filter-head .button{font-size:11px;padding:6px 9px}.pm-report .pm-scroll{--ffo-indicator:150px;--ffo-unit:45px}.pm-period-flags label{min-width:54px;padding:6px 10px}.pm-report .pm-scroll .pm-period-cell{min-width:100px}.pm-filter-field:nth-child(even) .checkbox-multiselect-panel{left:auto;right:0}}

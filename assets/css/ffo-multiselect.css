@@ -1,0 +1,218 @@
+
+
+.checkbox-multiselect {
+  position: relative;
+  width: 100%;
+}
+
+
+.checkbox-multiselect-trigger {
+  width: 100%;
+  min-height: 40px;
+  padding: 0 11px;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+
+  border: 1px solid var(--input);
+  border-radius: 9px;
+
+  background: var(--background);
+  color: var(--foreground);
+
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  cursor: pointer;
+  outline: none;
+}
+
+
+.checkbox-multiselect-trigger:hover {
+  border-color: color-mix(in srgb, var(--primary) 45%, var(--border));
+}
+
+
+.checkbox-multiselect.open .checkbox-multiselect-trigger {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--ring);
+}
+
+
+.checkbox-multiselect-trigger.has-selection .checkbox-multiselect-label {
+  font-weight: 700;
+}
+
+
+.checkbox-multiselect-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+
+.checkbox-multiselect-chevron {
+  flex: 0 0 auto;
+  transition: transform 0.16s ease;
+}
+
+
+.checkbox-multiselect.open .checkbox-multiselect-chevron {
+  transform: rotate(180deg);
+}
+
+
+.checkbox-multiselect-panel {
+  position: absolute;
+  z-index: 90;
+  top: calc(100% + 6px);
+  left: 0;
+
+  width: max(100%, 260px);
+  max-width: 380px;
+  display: none;
+
+  border: 1px solid var(--border);
+  border-radius: 12px;
+
+  background: var(--popover);
+  color: var(--popover-foreground);
+  box-shadow: var(--shadow-md);
+
+  overflow: hidden;
+}
+
+
+.checkbox-multiselect.open .checkbox-multiselect-panel {
+  display: block;
+}
+
+
+.checkbox-multiselect-search-wrap {
+  padding: 9px;
+  border-bottom: 1px solid var(--border);
+}
+
+
+.checkbox-multiselect-search {
+  width: 100%;
+  min-height: 36px;
+  padding: 0 10px;
+
+  border: 1px solid var(--input);
+  border-radius: 8px;
+
+  background: var(--background);
+  color: var(--foreground);
+
+  font: inherit;
+  font-size: 12px;
+  outline: none;
+}
+
+
+.checkbox-multiselect-search:focus {
+  border-color: var(--primary);
+}
+
+
+.checkbox-multiselect-list {
+  max-height: 290px;
+  overflow-y: auto;
+  padding: 6px;
+}
+
+
+.checkbox-option {
+  min-height: 36px;
+  padding: 6px 8px;
+
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  border-radius: 8px;
+
+  cursor: pointer;
+  user-select: none;
+  font-size: 12px;
+}
+
+
+.checkbox-option:hover {
+  background: var(--muted);
+}
+
+
+.checkbox-option input {
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--primary);
+}
+
+
+.checkbox-option-all {
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+  border-radius: 8px 8px 0 0;
+  font-weight: 700;
+}
+
+
+  .checkbox-multiselect-panel {
+    width: 100%;
+    max-width: none;
+  }
+
+
+.checkbox-multiselect-panel {
+  min-width: 220px;
+}
+
+
+.checkbox-option {
+  min-height: 34px;
+  padding: 7px 9px;
+  border-radius: 0;
+}
+
+
+.checkbox-option-all {
+  margin-bottom: 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+
+.checkbox-option input {
+  flex: 0 0 auto;
+}
+
+
+.page-header h1,
+.card-heading-row h2,
+.metric-summary-value,
+.checkbox-option span {
+  overflow-wrap: anywhere;
+}
+
+
+.checkbox-multiselect-panel {
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+}
+
+
+.checkbox-multiselect-label {
+  min-width: 0;
+}
+
+
+.lotes-page-filters .checkbox-multiselect-trigger {
+  min-height: 40px;
+}
+
+button, .mini-button, .icon-button, .details-button, .checkbox-option, .checkbox-multiselect-trigger, .filter-field select { min-height: 40px; }

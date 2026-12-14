@@ -1,1 +1,9 @@
-BI FFO — Diário da indústria e matéria-prima. Fonte correta: relatorio (14).xlsx. Matéria-prima: relatorio (12).xlsx, Qtd.NF por Entrada, códigos <=999 em KG. Consulta API/SQL contrato ffo-diario-v2, mesma rota GET e Worker existente. Plano Mestre antigo removido. Rendimento por produto = produção diária / total de matéria-prima com Entrada no dia *100; calculado na view ffo.diario_industria_painel. Cargas antigas preservadas no banco, fora da nova consulta. Implantação: _entregas/ffo-diario-industria-20261214/INSTALAR.txt no workspace GitHub.
+BI FFO — Diário da indústria
+Frontend com seleção múltipla de grupo, ano, mês, semana ISO e dia.
+Componentes de filtros copiados do BI-PCP, sem alterações no PCP.
+Tabela com agrupamentos Dia / Semana / Mês, fonte Geist, colunas Indicador e UM fixas.
+Sem rendimento, participação, metas, ordenadores, bloco Diário da indústria, fontes ou recolher grupos.
+Dados vêm da API existente. A tela consulta os meses selecionados e soma os dias efetivamente disponíveis. Não soma snapshots do mesmo mês.
+Filtros de Dia e Semana são combinados por interseção. Limpar filtros seleciona todos os períodos disponíveis.
+Sem filtro de dia/semana e com um único mês, a média de produção preserva o valor da fonte. Nas demais seleções, média = soma / número de dias com valor informado. Média de matéria-prima permanece sem regra e é exibida como —.
+Sem escrita no banco, alteração de Worker ou de API. Publicar somente os arquivos deste frontend no bi-ffo, preservando .git.
