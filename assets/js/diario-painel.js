@@ -6,33 +6,32 @@
  const vals=id=>PcpMulti.values($(id).value),key=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const monthName=m=>new Date(Date.UTC(2026,m-1,1)).toLocaleDateString('pt-BR',{month:'long',timeZone:'UTC'});
  const dateLabel=d=>d.split('-').reverse().join('/');
- let catalog=[],snapshots=[],generation=0,mode='dia',phase='loading',errorMessage='',lastPeriodKey='';
+ let catalog=[],snapshots=[],visiblePeriods=new Set(),cutoff=FfoProductionDays.previousDay(),model=FfoProductionDays.build([]),generation=0,mode='dia',phase='loading',errorMessage='',lastPeriodKey='';
  function weekOf(date){const thursday=new Date(date+'T00:00:00Z');thursday.setUTCDate(thursday.getUTCDate()+4-(thursday.getUTCDay()||7));const year=thursday.getUTCFullYear(),week=Math.ceil(((thursday-new Date(Date.UTC(year,0,1)))/86400000+1)/7);return year+'-W'+String(week).padStart(2,'0');}
  function options(id,entries){const selected=$(id).value;$(id).replaceChildren(...entries.map(([value,label])=>{const o=document.createElement('option');o.value=String(value);o.textContent=label;return o;}));$(id).value=selected;}
  function closeFilters(){for(const id of ['group','year','month','week','day'])$(id).pcpMulti?.controller.closeAll();}
  function status(message,error=false){$('status').textContent=message;$('status').toggleAttribute('data-error',error);}
  function syncMonths(){const years=vals('year'),months=[...new Set(catalog.filter(p=>!years.length||years.includes(String(p.ano))).map(p=>Number(p.mes)))].sort((a,b)=>a-b);options('month',months.map(m=>[String(m),monthName(m)]));$('month').value=vals('month').filter(m=>months.includes(Number(m))).join(',');}
- function dates(){return [...new Set(snapshots.flatMap(s=>(s.days||[]).map(d=>s.year+'-'+String(s.month).padStart(2,'0')+'-'+String(d).padStart(2,'0'))))].sort();}
+ function dates(){return model.dates.filter(d=>visiblePeriods.has(d.slice(0,7)));}
  function syncDates(){const all=dates(),weeks=[...new Set(all.map(weekOf))];options('week',weeks.map(w=>[w,w.slice(0,4)+' · Semana '+Number(w.slice(6))]));options('day',all.map(d=>[d,dateLabel(d)]));$('week').value=vals('week').filter(w=>weeks.includes(w)).join(',');$('day').value=vals('day').filter(d=>all.includes(d)).join(',');}
  function selectedDates(){const days=vals('day'),weeks=vals('week');return dates().filter(d=>(!days.length||days.includes(d))&&(!weeks.length||weeks.includes(weekOf(d))));}
- function aggregateRows(type,allowed){const map=new Map();for(const s of snapshots){for(const r of s[type]||[]){if(r.totalRow)continue;const id=r.code+'|'+r.unit,entry=map.get(id)||{code:r.code,label:r.label,unit:r.unit||'KG',daily:{},original:[]};entry.original.push({snapshot:s,row:r});for(const [day,value] of Object.entries(r.values||{})){const date=s.year+'-'+String(s.month).padStart(2,'0')+'-'+day.padStart(2,'0');if(allowed.has(date))entry.daily[date]=value;}map.set(id,entry);}}return [...map.values()];}
+ function aggregateRows(type,allowed){return model[type].filter(r=>Object.keys(r.daily).some(d=>allowed.has(d)));}
  function sum(values){const valid=values.filter(v=>typeof v==='number'&&Number.isFinite(v));return valid.length?valid.reduce((n,v)=>n+v,0):null;}
+ function fitColumns(){const table=$('plan'),scroll=table.closest('.pm-scroll'),style=getComputedStyle(scroll),indicator=parseFloat(style.getPropertyValue('--ffo-indicator')),unit=parseFloat(style.getPropertyValue('--ffo-unit')),count=Math.max(1,table.querySelectorAll('thead th').length-2),width=Math.max(innerWidth<=767?100:96,(scroll.clientWidth-indicator-unit)/Math.min(count,4));scroll.style.setProperty('--ffo-data',width+'px');table.style.width=(indicator+unit+count*width)+'px';}
  function render(){
   const selected=selectedDates(),allowed=new Set(selected),groups=new Map();
   for(const date of selected){const k=mode==='dia'?date:mode==='semana'?weekOf(date):date.slice(0,7);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(date);}
   const columns=[...groups].map(([id,days])=>({id,days,label:mode==='dia'?dateLabel(id):mode==='semana'?'Semana '+Number(id.slice(6))+' · '+id.slice(0,4):monthName(Number(id.slice(5)))+'/'+id.slice(0,4),title:dateLabel(days[0])+' a '+dateLabel(days.at(-1))}));
   const table=$('plan'),scroll=table.closest('.pm-scroll'),group=vals('group'),search=key($('search').value);
-  table.querySelector('colgroup')?.remove();const cg=document.createElement('colgroup');cg.innerHTML='<col class="pm-indicator-col"><col class="pm-unit-col">'+columns.map(()=>'<col class="pm-data-col">').join('')+'<col class="pm-summary-col"><col class="pm-summary-col">';table.prepend(cg);
-  table.querySelector('thead').innerHTML='<tr><th scope="col">Indicador</th><th scope="col" title="Unidade de medida">UM</th>'+columns.map((c,i)=>'<th scope="col" class="pm-period-cell pm-band-'+i%2+'" title="'+esc(c.title)+'">'+esc(c.label)+'</th>').join('')+'<th scope="col">Média/dia</th><th scope="col">Total</th></tr>';
+  table.querySelector('colgroup')?.remove();const cg=document.createElement('colgroup');cg.innerHTML='<col class="pm-indicator-col"><col class="pm-unit-col">'+columns.map(()=>'<col class="pm-data-col">').join('');table.prepend(cg);
+  table.querySelector('thead').innerHTML='<tr><th scope="col">Indicador</th><th scope="col" title="Unidade de medida">UM</th>'+columns.map((c,i)=>'<th scope="col" class="pm-period-cell pm-band-'+i%2+'" title="'+esc(c.title)+'">'+esc(c.label)+'</th>').join('')+'</tr>';
   let html='',count=0;
   for(const type of ['industry','raw']){
    if(group.length&&!group.includes(type))continue;
    const allRows=aggregateRows(type,allowed),rows=allRows.filter(r=>!search||key(r.code+' '+r.label).includes(search));
-   if(type==='raw')html+='<tr class="pm-section"><th colspan="'+(columns.length+4)+'"><span>Matéria-prima</span></th></tr>';
-   function rowMarkup(r,total=false,index=0){const dayValues=selected.map(d=>r.daily[d]),totalValue=sum(dayValues);let average=null;
-    if(totalValue!==null){if(!vals('day').length&&!vals('week').length&&snapshots.length===1&&type==='industry'){average=total?r.original?.[0]?.row?.average:r.original[0]?.row?.average;}else {const active=dayValues.filter(v=>typeof v==='number').length;average=active?totalValue/active:null;}}
-    if(type==='raw')average=null;
-    return '<tr class="'+(total?'pm-total':'pm-product')+' pm-row-'+index%2+'"><th scope="row">'+esc((r.code?r.code+' — ':'')+r.label)+'</th><td>'+esc(r.unit)+'</td>'+columns.map((c,i)=>'<td class="pm-period-cell pm-band-'+i%2+'">'+fmt(sum(c.days.map(d=>r.daily[d])))+'</td>').join('')+'<td>'+fmt(average)+'</td><td>'+fmt(totalValue)+'</td></tr>';
+   if(type==='raw')html+='<tr class="pm-section"><th colspan="'+(columns.length+2)+'"><span>Matéria-prima</span></th></tr>';
+   function rowMarkup(r,total=false,index=0){
+    return '<tr class="'+(total?'pm-total':'pm-product')+' pm-row-'+index%2+'"><th scope="row">'+esc((r.code?r.code+' — ':'')+r.label)+'</th><td>'+esc(r.unit)+'</td>'+columns.map((c,i)=>{const moved=c.days.flatMap(d=>r.transfers?.[d]||[]),title=moved.length?'Inclui matéria-prima acumulada de dias sem produção: '+moved.map(x=>dateLabel(x.date)+' ('+fmt(x.qty)+' kg)').join(', '):'';return '<td class="pm-period-cell pm-band-'+i%2+'"'+(title?' title="'+esc(title)+'"':'')+'>'+fmt(sum(c.days.map(d=>r.daily[d])))+'</td>';}).join('')+'</tr>';
    }
    rows.forEach((r,i)=>{html+=rowMarkup(r,false,i);count++;});
    if(rows.length){const total={code:'',label:type==='industry'?'TOTAL PRODUZIDO (KG)':'TOTAL MATÉRIA-PRIMA (KG)',unit:'KG',daily:{},original:[]};
@@ -40,22 +39,28 @@
     for(const d of selected)total.daily[d]=sum(rows.map(r=>r.daily[d]));
     if(type==='industry'&&!search&&snapshots.length===1)total.original=[{row:snapshots[0].industry.find(r=>r.totalRow)}];
     html+=rowMarkup(total,true,rows.length);
-   }else if(type==='raw'&&phase==='ready')html+='<tr class="pm-empty"><td colspan="'+(columns.length+4)+'">Matéria-prima não disponível para os filtros selecionados.</td></tr>';
+   }else if(type==='raw'&&phase==='ready')html+='<tr class="pm-empty"><td colspan="'+(columns.length+2)+'">Matéria-prima não disponível para os filtros selecionados.</td></tr>';
   }
-  if(!count)html='<tr class="pm-empty"><td colspan="'+(columns.length+4)+'">'+esc(phase==='loading'?'Consultando dados…':phase==='error'?'Não foi possível consultar os dados. Confira a mensagem acima.':'Nenhum registro para os filtros selecionados.')+'</td></tr>';
+  if(!count)html='<tr class="pm-empty"><td colspan="'+(columns.length+2)+'">'+esc(phase==='loading'?'Consultando dados…':phase==='error'?'Não foi possível consultar os dados. Confira a mensagem acima.':'Nenhum registro para os filtros selecionados.')+'</td></tr>';
   table.querySelector('tbody').innerHTML=html;table.querySelector('tfoot').innerHTML='';
-  $('period').textContent=selected.length?dateLabel(selected[0])+' a '+dateLabel(selected.at(-1))+' · valores em kg'+(vals('day').length||vals('week').length?' · totais dos dias filtrados':''):'';
+  fitColumns();
+  $('period').textContent=selected.length?dateLabel(selected[0])+' a '+dateLabel(selected.at(-1))+' · valores em kg · corte '+dateLabel(cutoff)+' (D−1)'+(vals('day').length||vals('week').length?' · totais dos dias filtrados':''):'';
   $('tableTitle').textContent=mode==='dia'?'Indicadores por dia':mode==='semana'?'Indicadores por semana':'Indicadores por mês';
+  const pending=model.pending.filter(r=>visiblePeriods.has(r.date.slice(0,7))),pendingQty=sum(pending.map(r=>r.qty));
+  $('allocationNote').textContent=phase==='ready'?'Dias sem valor de produção foram ocultados. A matéria-prima desses dias foi acumulada no próximo dia com produção, antes dos filtros de dia e semana.'+(pendingQty?' '+fmt(pendingQty)+' kg pendentes: ainda não há próximo dia com produção disponível.':''):'';
   const periodKey=mode+'|'+columns.map(c=>c.id).join('|');if(lastPeriodKey!==periodKey){lastPeriodKey=periodKey;requestAnimationFrame(()=>{scroll.scrollLeft=scroll.scrollWidth;});}
  }
  function contract(data){if(data?.ok!==true||data.contrato!=='ffo-diario-v2')throw Error('A API respondeu com uma versão incompatível do Diário da indústria.');return data;}
- async function load(initial=false){const id=++generation;phase='loading';snapshots=[];render();status('Consultando os períodos selecionados…');
+ async function load(initial=false){const id=++generation;phase='loading';snapshots=[];model=FfoProductionDays.build([]);render();status('Consultando os períodos selecionados…');
   try{
    if(initial){const first=contract(await apiGet('/api/portal/fabrica_racao/plano-manual'));if(id!==generation)return;catalog=first.periodos||[];options('year',[...new Set(catalog.map(p=>String(p.ano)))].sort().map(y=>[y,y]));$('year').value=String(first.year||catalog[0]?.ano||'');syncMonths();$('month').value=String(first.month||catalog[0]?.mes||'');}
    const years=vals('year'),months=vals('month'),periods=catalog.filter(p=>(!years.length||years.includes(String(p.ano)))&&(!months.length||months.includes(String(Number(p.mes)))));
-   const results=[];for(let offset=0;offset<periods.length;offset+=4){const batch=await Promise.all(periods.slice(offset,offset+4).map(p=>apiGet('/api/portal/fabrica_racao/plano-manual',{ano:p.ano,mes:p.mes}).then(contract)));if(id!==generation)return;results.push(...batch);}
-   snapshots=results.filter(s=>s.year&&s.month).sort((a,b)=>a.year-b.year||a.month-b.month);phase='ready';syncDates();render();status(snapshots.length?'Dados consultados · '+snapshots.length+' período(s) · agrupamento pelos dias selecionados.':'Nenhuma carga disponível para os filtros selecionados.');
-  }catch(e){if(id!==generation)return;phase='error';snapshots=[];errorMessage=e.message||'Falha na consulta.';render();status(errorMessage,true);}
+   const periodKey=p=>p.ano+'-'+String(p.mes).padStart(2,'0');visiblePeriods=new Set(periods.map(periodKey));
+   // A alocação usa o histórico completo antes de recortar meses, dias ou semanas.
+   const context=visiblePeriods.size?catalog:[];
+   const results=[];for(let offset=0;offset<context.length;offset+=4){const batch=await Promise.all(context.slice(offset,offset+4).map(p=>apiGet('/api/portal/fabrica_racao/plano-manual',{ano:p.ano,mes:p.mes}).then(contract)));if(id!==generation)return;results.push(...batch);}
+   snapshots=results.filter(s=>s.year&&s.month).sort((a,b)=>a.year-b.year||a.month-b.month);cutoff=FfoProductionDays.previousDay();model=FfoProductionDays.build(snapshots,{cutoff});phase='ready';syncDates();render();status(periods.length?'Dados consultados · '+periods.length+' período(s) · até '+dateLabel(cutoff)+' (D−1) · somente dias com produção.':'Nenhuma carga disponível para os filtros selecionados.');
+  }catch(e){if(id!==generation)return;phase='error';snapshots=[];model=FfoProductionDays.build([]);errorMessage=e.message||'Falha na consulta.';render();status(errorMessage,true);}
  }
  PcpMulti.enhance($('ffoFilters'));
  for(const id of ['group','year','month','week','day']){const trigger=$(id+'Multi').querySelector('button');trigger.setAttribute('aria-label',$(id).getAttribute('aria-label'));}
@@ -65,5 +70,6 @@
  $('clear').onclick=()=>{for(const id of ['group','year','month','week','day'])$(id).value='';$('search').value='';closeFilters();syncMonths();load(!catalog.length);};
  for(const radio of document.querySelectorAll('[name="period"]'))radio.onchange=()=>{mode=radio.value;closeFilters();render();};
  $('theme').onclick=()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';};
+ new ResizeObserver(fitColumns).observe($('plan').closest('.pm-scroll'));
  load(true);
 })();

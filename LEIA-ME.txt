@@ -1,9 +1,12 @@
 BI FFO — Diário da indústria
-Frontend com seleção múltipla de grupo, ano, mês, semana ISO e dia.
-Componentes de filtros copiados do BI-PCP, sem alterações no PCP.
-Tabela com agrupamentos Dia / Semana / Mês, fonte Geist, colunas Indicador e UM fixas.
-Sem rendimento, participação, metas, ordenadores, bloco Diário da indústria, fontes ou recolher grupos.
-Dados vêm da API existente. A tela consulta os meses selecionados e soma os dias efetivamente disponíveis. Não soma snapshots do mesmo mês.
-Filtros de Dia e Semana são combinados por interseção. Limpar filtros seleciona todos os períodos disponíveis.
-Sem filtro de dia/semana e com um único mês, a média de produção preserva o valor da fonte. Nas demais seleções, média = soma / número de dias com valor informado. Média de matéria-prima permanece sem regra e é exibida como —.
-Sem escrita no banco, alteração de Worker ou de API. Publicar somente os arquivos deste frontend no bi-ffo, preservando .git.
+Somente frontend. Não alterar API, SQL, Docker ou Worker.
+Tabela no padrão final do CSS do Cirúrgico: fonte Geist, bordas 2px #8b2631 nos períodos, borda inferior #821b2b, fundos var(--card) e var(--muted).
+Sem rendimento, participação, meta, ordenadores ou colunas Média/dia e Total.
+Os totais de produção e matéria-prima continuam como linhas por período.
+D−1 no fuso America/Sao_Paulo, aplicado a produção e entradas de matéria-prima antes da alocação.
+Dias sem valores informados de produção não são exibidos. Zero explicitamente informado é preservado.
+MP de um dia sem produção vai, por item, para o primeiro dia seguinte com produção disponível. Nunca retrocede. A regra usa todos os meses disponíveis antes dos filtros.
+Não atravessa lacunas sem Diário. Sem próximo dia com produção até o corte D−1, o valor fica pendente e é informado abaixo da tabela. Valores posteriores a D−1 não entram na visualização.
+Dia, semana ISO e mês agrupam os dias com produção após a alocação. A origem da MP acumulada pode ser consultada no título da célula.
+Os dados SQL permanecem intactos. Não há atualização automática periódica.
+Publicar os arquivos do frontend no bi-ffo, preservando .git. Nenhum arquivo do PCP foi alterado.
