@@ -1,13 +1,14 @@
-/* Tela independente de upload manual. Não consulta nem altera PCP ou banco. */
+/* Plano FFO: consulta SQL pela API e upload manual autorizado. */
 'use strict';
 window.PlanoManual=(()=>{
  const $=id=>document.getElementById(id),clean=v=>String(v??'').replace(/_x000d_/gi,'').replace(/\s+/g,' ').trim(),key=v=>clean(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const num=v=>typeof v==='number'&&Number.isFinite(v)?v:null,fmt=(v,pct=false)=>num(v)===null?'—':v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2})+(pct?'%':'');
  const day=v=>String(v).slice(0,10).split('-').reverse().join('/');
+ let consultation='loading';
  let state={plan:null,raw:null},collapsed=new Set(),expanded=true;
  const rangeLabel=r=>day(r.start)+' a '+day(r.end),pctColumns=new Set([3,6,7]);
- function material(){return {value:state.resumo?.materia_prima??null,rows:state.raw?.items||[],reason:state.resumo?.situacao==='PROVISORIO_SEM_VINCULO_PRODUTO_MP'?'':state.resumo?.situacao||'Importe as duas fontes para calcular.'};}
+ function material(){return {value:state.resumo?.materia_prima??null,rows:state.raw?.items||[],reason:state.resumo?.situacao==='PROVISORIO_SEM_VINCULO_PRODUTO_MP'?'':state.resumo?.situacao||(consultation==='error'?'Rendimento indisponível: falha na consulta.':consultation==='loading'?'Consultando dados…':'Nenhuma carga disponível para o período.')};}
  function render(){
   const p=state.plan,selected=$('group').value,search=key($('search').value),materialTotal=material();
   $('plan').querySelector('thead').innerHTML='<tr><th scope="col">Plano Produção (Produto)</th>'+(p?.headers||['Plano Mestre','Plano Ajustado','Ajuste','% Partic','Plano Até','Produção Até','% Produção','% Real','Diferença Plano x Ajuste','Média Atual']).map(h=>'<th scope="col">'+esc(h)+'</th>').join('')+'</tr>';
@@ -16,7 +17,7 @@ window.PlanoManual=(()=>{
    if(r.kind!=='family'&&collapsed.has(r.group)&&!search)return '';
    const label=r.kind==='family'?'<button type="button" data-group="'+esc(r.group)+'" aria-expanded="'+!collapsed.has(r.group)+'">'+(collapsed.has(r.group)?'▸ ':'▾ ')+esc(r.label)+'</button>':esc(r.label);
    return '<tr class="pm-'+r.kind+'"><th scope="row">'+label+'</th>'+r.values.map((v,i)=>'<td>'+esc(fmt(v,pctColumns.has(i)))+'</td>').join('')+'</tr>';
-  }).join('')||'<tr class="pm-empty"><td colspan="11">Nenhum produto encontrado.</td></tr>':'<tr class="pm-empty"><td colspan="11">Importe as planilhas para consultar dezembro.</td></tr>';
+  }).join('')||'<tr class="pm-empty"><td colspan="11">Nenhum produto encontrado.</td></tr>':'<tr class="pm-empty"><td colspan="11">'+esc(consultation==='error'?'Não foi possível consultar os dados. Confira a mensagem de erro acima.':consultation==='loading'?'Consultando dados do banco…':'Nenhuma carga encontrada no banco para o período selecionado.')+'</td></tr>';
   $('plan').querySelector('tfoot').innerHTML=p?'<tr><th scope="row">TOTAL DO PERÍODO</th>'+p.total.map((v,i)=>'<td>'+esc(fmt(v,pctColumns.has(i)))+'</td>').join('')+'</tr>':'';
   const result=state.resumo?.rendimento_percentual??null;
   $('yield').textContent=fmt(result,true);$('yieldContext').textContent=result===null?materialTotal.reason:fmt(p.total[1])+' ÷ '+fmt(materialTotal.value)+' kg × 100 · '+rangeLabel(p.range);
@@ -32,8 +33,8 @@ window.PlanoManual=(()=>{
   $('year').innerHTML=[...new Set([current,...dates].map(d=>d.slice(0,4)))].sort().map(y=>'<option>'+y+'</option>').join('');$('year').value=current.slice(0,4);
   $('month').innerHTML=[...new Set([current,...dates.filter(d=>d.startsWith(current.slice(0,4)))].map(d=>d.slice(5,7)))].sort().map(m=>'<option value="'+m+'">'+new Date('2026-'+m+'-01T12:00:00').toLocaleDateString('pt-BR',{month:'long'})+'</option>').join('');$('month').value=current.slice(5,7);
  }
- function accept(data){if(data?.ok!==true||data.contrato!=='ffo-plano-v1')throw Error('Resposta da API FFO incompatível.');state=data;collapsed.clear();expanded=true;$('expand').textContent='Recolher grupos';$('expand').setAttribute('aria-pressed','true');sync();render();$('upload').disabled=!data.pode_importar;}
- async function load(params={}){const id=++generation;status('Consultando dados do banco…');try{const data=await apiGet(endpoint,params);if(id!==generation)return false;accept(data);status(data.plan?'Dados do PostgreSQL ffo · upload manual · rendimento calculado no servidor.':'Nenhuma carga no banco para o período. Importe os dois relatórios.');return true;}catch(e){if(id!==generation)return false;state={plan:null,raw:null};render();$('upload').disabled=true;status(e.message||'Falha na consulta da API.',true);return false;}}
+ function accept(data){if(data?.ok!==true||data.contrato!=='ffo-plano-v1')throw Error('Resposta da API FFO incompatível.');consultation='ready';state=data;collapsed.clear();expanded=true;$('expand').textContent='Recolher grupos';$('expand').setAttribute('aria-pressed','true');sync();render();$('upload').disabled=!data.pode_importar;}
+ async function load(params={}){const id=++generation;consultation='loading';state={plan:null,raw:null};render();status('Consultando dados do banco…');try{const data=await apiGet(endpoint,params);if(id!==generation)return false;accept(data);status(data.plan?'Dados do PostgreSQL ffo · upload manual · rendimento calculado no servidor.':'Nenhuma carga no banco para o período. Importe os dois relatórios.');return true;}catch(e){if(id!==generation)return false;consultation='error';state={plan:null,raw:null};render();$('upload').disabled=true;status(e.message||'Falha na consulta da API.',true);return false;}}
  function status(message,error=false){$('status').textContent=message;$('status').toggleAttribute('data-error',error);}
  async function importFiles(files){
   if(files.length!==2){status('Selecione o Plano Mestre e as Notas Fiscais juntos.',true);return;}

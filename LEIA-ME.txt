@@ -1,8 +1,12 @@
 BI FFO — Plano de produção
 Página inicial: index.html. Tela: plano-producao-manual.html.
 Dados do PostgreSQL ffo pela API autenticada da CENTRAL; sem fallback local.
-Reutiliza o backend api_zootecnico19_FFO_integrado e o Worker da entrega FFO.
+Reutiliza o serviço api_zootecnico na porta 8010 e o Worker existente para consulta.
 Publicar este repositório bi-ffo, sem copiar os arquivos ao bi-fabrica-racao.
 Upload de dois XLSX exige administrador e FFO_WRITE_DATABASE_URL configurada na API.
-Os SQLs, as permissões e a atualização do Worker continuam necessários.
+Consulta de carga existente não exige configurar escrita nem reenviar planilhas.
+O schema ffo, a carga e os privilégios de leitura precisam estar disponíveis no banco.
+Na versão local de referência, o Worker existente permite a nova consulta para
+costProductionAllowed=true; outros perfis dependem da lista de rotas permitidas.
+Upload não faz parte da etapa de consulta e pode exigir atualização do Worker.
 Fórmula, fontes e limitações estão no botão fx. Nenhuma planilha está embutida no site.
