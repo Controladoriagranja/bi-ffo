@@ -22,6 +22,12 @@
 .pm-report .pm-scroll .pm-empty td{padding:70px 20px}
 .pm-sort-button{display:inline-flex;align-items:center;justify-content:center;gap:4px;max-width:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit;font-weight:inherit;cursor:pointer}
 .pm-sort-arrow{font-size:10px;color:var(--muted-foreground)}
+.pm-report .pm-scroll .pm-section>th{position:static;width:auto;max-width:none;background:#edf2f4;color:#47606e;padding:6px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border);text-align:left}
+.pm-section button{display:block;position:sticky;left:0;width:260px;max-width:100%;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;text-align:center;cursor:pointer}
+.pm-report .pm-scroll .pm-total>*{font-weight:700;background:var(--secondary);border-top:1px solid var(--primary)}
+.pm-participation{display:block;font-size:10px;color:var(--muted-foreground);font-weight:400}
+.pm-scroll table:has(.pm-section){min-width:2100px}
+:root[data-theme=dark] .pm-report .pm-scroll .pm-section>th{background:#222e34;color:#b9cbd5}
 .pm-table-heading .pm-fx{height:34px;min-height:34px;width:34px;padding:5px;border:1px solid var(--border);border-radius:9px}
 :root[data-theme=dark] .pm-report .pm-scroll .pm-family>*{background:#222e34;color:#b9cbd5}
 @media(max-width:1150px){.pm-report .pm-filters{flex-wrap:wrap}.pm-filters .filters-grid{flex-basis:85%}.pm-actions{margin-left:auto}}

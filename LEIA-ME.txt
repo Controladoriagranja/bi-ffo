@@ -1,12 +1,1 @@
-BI FFO — Plano de produção
-Página inicial: index.html. Tela: plano-producao-manual.html.
-Dados do PostgreSQL ffo pela API autenticada da CENTRAL; sem fallback local.
-Reutiliza o serviço api_zootecnico na porta 8010 e o Worker existente para consulta.
-Publicar este repositório bi-ffo, sem copiar os arquivos ao bi-fabrica-racao.
-Upload de dois XLSX exige administrador e FFO_WRITE_DATABASE_URL configurada na API.
-Consulta de carga existente não exige configurar escrita nem reenviar planilhas.
-O schema ffo, a carga e os privilégios de leitura precisam estar disponíveis no banco.
-Na versão local de referência, o Worker existente permite a nova consulta para
-costProductionAllowed=true; outros perfis dependem da lista de rotas permitidas.
-Upload não faz parte da etapa de consulta e pode exigir atualização do Worker.
-Fórmula, fontes e limitações estão no botão fx. Nenhuma planilha está embutida no site.
+﻿BI FFO — Diário da indústria e matéria-prima. Fonte correta: relatorio (14).xlsx. Matéria-prima: relatorio (12).xlsx, Qtd.NF por Entrada, códigos <=999 em KG. Consulta API/SQL contrato ffo-diario-v2, mesma rota GET e Worker existente. Plano Mestre antigo e rendimento removidos da tela. Cargas antigas preservadas no banco, fora da nova consulta. Implantação: _entregas/ffo-diario-industria-20261214/INSTALAR.txt no workspace GitHub.
