@@ -4,15 +4,15 @@
  const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
  const fmt=v=>typeof v==='number'&&Number.isFinite(v)?v.toLocaleString('pt-BR',{maximumFractionDigits:2}):'—';
  const key=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
- let state=null,sort={column:null,direction:1},generation=0,collapsed=new Set();
+ let state=null,generation=0,collapsed=new Set();
  function value(r,c){return c==='label'?r.label:c==='total'||c==='average'?r[c]:r.values[c];}
  function render(){
   const days=state?.days||[],columns=[['label','Indicador'],...days.map(d=>[String(d),String(d).padStart(2,'0')+'/'+String(state.month).padStart(2,'0')+'/'+state.year]),['average','Média dia'],['total','Total mês']];
-  $('plan').querySelector('thead').innerHTML='<tr>'+columns.map(([c,label])=>'<th scope="col" aria-sort="'+(sort.column===c?(sort.direction===1?'ascending':'descending'):'none')+'"><button type="button" class="pm-sort-button" data-sort="'+c+'">'+label+' <span class="pm-sort-arrow" aria-hidden="true">'+(sort.column===c?(sort.direction===1?'↑':'↓'):'↕')+'</span></button></th>').join('')+'</tr>';
+  $('plan').querySelector('thead').innerHTML='<tr>'+columns.map(([,label])=>'<th scope="col">'+esc(label)+'</th>').join('')+'</tr>';
   const query=key($('search').value),selected=$('group').value;
   $('plan').querySelector('tbody').innerHTML=[['industry','Diário da indústria'],['raw','Matéria-prima']].filter(([id])=>!selected||id===selected).map(([id,title])=>{
    let items=(state?.[id]||[]).filter(r=>!r.totalRow&&(!query||key(r.code+' '+r.label).includes(query)));
-   if(sort.column!==null)items.sort((a,b)=>{const x=value(a,sort.column),y=value(b,sort.column);if(x==null||y==null)return x==null?(y==null?0:1):-1;return (typeof x==='number'?x-y:String(x).localeCompare(String(y),'pt-BR',{numeric:true}))*sort.direction;});
+
    const total=(state?.[id]||[]).find(r=>r.totalRow);
    const section='<tr class="pm-section"><th colspan="'+columns.length+'"><button type="button" data-section="'+id+'" aria-expanded="'+!collapsed.has(id)+'">'+(collapsed.has(id)?'▸ ':'▾ ')+title+'</button></th></tr>';
    if(collapsed.has(id))return section;
@@ -35,9 +35,9 @@
    render();status(data.industry.length?'Produção e matéria-prima por dia · valores em kg.':'Nenhuma carga do Diário da indústria encontrada para o período.');
   }catch(e){if(id!==generation)return;state=null;render();status(e.message||'Falha na consulta.',true);}
  }
- $('plan').onclick=e=>{const s=e.target.closest('[data-sort]'),b=e.target.closest('[data-section]');if(s){const c=s.dataset.sort;sort={column:c,direction:sort.column===c?-sort.direction:1};render();}else if(b){const id=b.dataset.section;collapsed.has(id)?collapsed.delete(id):collapsed.add(id);render();}};
+ $('plan').onclick=e=>{const b=e.target.closest('[data-section]');if(b){const id=b.dataset.section;collapsed.has(id)?collapsed.delete(id):collapsed.add(id);render();}};
  $('group').onchange=render;$('search').oninput=render;
- $('clear').onclick=()=>{$('group').value='';$('search').value='';sort={column:null,direction:1};collapsed.clear();load();};
+ $('clear').onclick=()=>{$('group').value='';$('search').value='';collapsed.clear();load();};
  $('refresh').onclick=()=>load({ano:$('year').value,mes:$('month').value});
  $('year').onchange=()=>load({ano:$('year').value});$('month').onchange=$('refresh').onclick;
  $('expand').onclick=()=>{const close=collapsed.size===0;collapsed=close?new Set(['industry','raw']):new Set();$('expand').textContent=close?'Expandir grupos':'Recolher grupos';$('expand').setAttribute('aria-pressed',String(!close));render();};
