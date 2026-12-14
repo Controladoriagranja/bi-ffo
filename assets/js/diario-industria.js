@@ -6,6 +6,10 @@
  const key=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  let state=null,sort={column:null,direction:1},generation=0,collapsed=new Set();
  function value(r,c){return c==='label'?r.label:c==='total'||c==='average'?r[c]:r.values[c];}
+ function participationRow(r,columns){
+  if(r.totalRow)return '';
+  return '<tr class="pm-share-row"><th scope="row">↳ % do total produzido no dia</th>'+columns.slice(1).map(([c])=>'<td>'+ (r.percentages?.[c]==null?'—':fmt(r.percentages[c])+'%')+'</td>').join('')+'</tr>';
+ }
  function yieldRow(r,columns){
   const title='Produção do produto no dia ÷ total de matéria-prima com Entrada no dia × 100. Total: produção acumulada ÷ matéria-prima acumulada × 100; não soma percentuais. Dias sem entrada registrada ou produção informada: —.';
   return '<tr class="pm-yield-row"><th scope="row" title="'+title+'">'+(r.totalRow?'Rendimento total (%)':'↳ Rendimento (%)')+'</th>'+columns.slice(1).map(([c])=>{
@@ -23,7 +27,7 @@
    const total=(state?.[id]||[]).find(r=>r.totalRow);
    const section='<tr class="pm-section"><th colspan="'+columns.length+'"><button type="button" data-section="'+id+'" aria-expanded="'+!collapsed.has(id)+'">'+(collapsed.has(id)?'▸ ':'▾ ')+title+'</button></th></tr>';
    if(collapsed.has(id))return section;
-   return section+(items.length?items.concat(total?[total]:[]).map(r=>'<tr class="'+(r.totalRow?'pm-total':'pm-product')+'"><th scope="row">'+esc((r.code?r.code+' — ':'')+r.label)+'</th>'+columns.slice(1).map(([c])=>'<td>'+fmt(value(r,c))+(id==='industry'&&r.percentages?.[c]!=null?'<small class="pm-participation">'+fmt(r.percentages[c])+'%</small>':'')+'</td>').join('')+'</tr>'+(id==='industry'?yieldRow(r,columns):'')).join(''):'<tr class="pm-empty"><td colspan="'+columns.length+'">'+(state?'Nenhum registro encontrado.':'Dados indisponíveis. Confira a mensagem acima.')+'</td></tr>');
+   return section+(items.length?items.concat(total?[total]:[]).map(r=>'<tr class="'+(r.totalRow?'pm-total':'pm-product')+'"><th scope="row">'+esc((r.code?r.code+' — ':'')+r.label)+'</th>'+columns.slice(1).map(([c])=>'<td>'+fmt(value(r,c))+'</td>').join('')+'</tr>'+(id==='industry'?participationRow(r,columns)+yieldRow(r,columns):'')).join(''):'<tr class="pm-empty"><td colspan="'+columns.length+'">'+(state?'Nenhum registro encontrado.':'Dados indisponíveis. Confira a mensagem acima.')+'</td></tr>');
   }).join('');
   $('plan').querySelector('tfoot').innerHTML='';
   $('period').textContent=state?.reference?'Referência '+state.reference.split('-').reverse().join('/')+' · '+state.entity+' · KG':'';

@@ -26,6 +26,8 @@
 .pm-section button{display:block;position:sticky;left:0;width:260px;max-width:100%;border:0;background:transparent;color:inherit;font:inherit;font-weight:700;text-align:center;cursor:pointer}
 .pm-report .pm-scroll .pm-total>*{font-weight:700;background:var(--secondary);border-top:1px solid var(--primary)}
 .pm-participation{display:block;font-size:10px;color:var(--muted-foreground);font-weight:400}
+.pm-report .pm-scroll .pm-share-row>*{font-size:11px;color:var(--muted-foreground);font-weight:400}
+.pm-report .pm-scroll .pm-share-row>th{text-align:left;padding-left:30px}
 .pm-report .pm-scroll .pm-yield-row>*{font-size:11px;color:var(--primary);background:color-mix(in srgb,var(--secondary) 65%,var(--card));border-bottom:1px solid var(--border)}
 .pm-report .pm-scroll .pm-yield-row>th{font-weight:500;text-align:left;padding-left:30px}
 .pm-yield-note{font-size:11px;line-height:1.6;color:var(--muted-foreground)}
