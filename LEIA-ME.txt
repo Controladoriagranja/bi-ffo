@@ -1,12 +1,17 @@
-BI FFO — Diário da indústria
-Somente frontend. Não alterar API, SQL, Docker ou Worker.
-Tabela no padrão final do CSS do Cirúrgico: fonte Geist, bordas 2px #8b2631 nos períodos, borda inferior #821b2b, fundos var(--card) e var(--muted).
-Sem rendimento, participação, meta, ordenadores ou colunas Média/dia e Total.
-Os totais de produção e matéria-prima continuam como linhas por período.
-D−1 no fuso America/Sao_Paulo, aplicado a produção e entradas de matéria-prima antes da alocação.
-Dias sem valores informados de produção não são exibidos. Zero explicitamente informado é preservado.
-MP de um dia sem produção vai, por item, para o primeiro dia seguinte com produção disponível. Nunca retrocede. A regra usa todos os meses disponíveis antes dos filtros.
-Não atravessa lacunas sem Diário. Sem próximo dia com produção até o corte D−1, o valor fica pendente e é informado abaixo da tabela. Valores posteriores a D−1 não entram na visualização.
-Dia, semana ISO e mês agrupam os dias com produção após a alocação. A origem da MP acumulada pode ser consultada no título da célula.
-Os dados SQL permanecem intactos. Não há atualização automática periódica.
-Publicar os arquivos do frontend no bi-ffo, preservando .git. Nenhum arquivo do PCP foi alterado.
+BI FFO — Diário da indústria — 15/12/2026
+Atualização somente do frontend. Não altera PCP, API, SQL, Docker ou Worker.
+UN substitui UM. Pesos são exibidos em TON, dividindo os kg originais por 1.000, sem alterar os dados de origem.
+Larguras das colunas de período são uniformes e ajustadas pelo conteúdo e pelo espaço disponível. Colunas de rótulo e unidade permanecem fixas.
+Rendimento por produto:
+- 378 farinha pena/sangue / (124 resíduos penas + 206 resíduos sangue) * 100.
+- 377 farinha de vísceras / 127 resíduos de vísceras * 100.
+- 379 óleo de vísceras / 127 resíduos de vísceras * 100.
+Grupo vísceras = média dos rendimentos dos produtos 377 e 379.
+Rendimento geral = média do grupo vísceras e do rendimento do produto 378.
+Semana/mês recalculam as razões pelas bases acumuladas, antes das médias dos grupos. Não somam percentuais diários. Se faltar base necessária, exibem —.
+Aderência conserva a contagem de produtos/dia com plano positivo e realizado válido dentro de ±5%, incluindo os limites. O detalhamento mostra os três produtos separadamente e os registros individuais de Plano Até e Produção Até, sem somar os valores de planos acumulados.
+Plano diário vem somente do contrato ffo-plano-diario-v1 devolvido pela API no campo plano_diario. Não se cria plano a partir do Diário nem se reutiliza o Plano Mestre antigo. A cobertura válida/ausente é mostrada na tela e no detalhamento. Este pacote não confirma que o servidor possui planos para todos os dias desde setembro.
+Clique no rótulo de um indicador para abrir todos os períodos filtrados, ou no percentual de uma célula para abrir apenas aquele período. Sub-relatórios têm produto/dia com seleção múltipla, Dia/Semana/Mês, tabela/gráfico, maximizar/restaurar, fechar e Escape.
+Preservados D−1 em America/Sao_Paulo, ocultação dos dias sem produção e alocação da matéria-prima para o próximo dia com produção. Sem próxima produção até o corte, a matéria-prima permanece pendente.
+Publicar este frontend no bi-ffo, preservando .git. Nada foi publicado automaticamente.
+Validação local com dados simulados: 1920, 1440, 1366 e 390px; cálculos, limites de ±5%, planos ausentes, deduplicação, filtros, gráficos, diálogos e falhas de sessão. Não substitui conferência no SQL/servidor publicado.

@@ -7,6 +7,7 @@
  const monthName=m=>new Date(Date.UTC(2026,m-1,1)).toLocaleDateString('pt-BR',{month:'long',timeZone:'UTC'});
  const dateLabel=d=>d.split('-').reverse().join('/');
  let catalog=[],snapshots=[],visiblePeriods=new Set(),cutoff=FfoProductionDays.previousDay(),model=FfoProductionDays.build([]),generation=0,mode='dia',phase='loading',errorMessage='',lastPeriodKey='';
+ const details=FfoIndicatorDetails.create();let detailContext=null;
  function weekOf(date){const thursday=new Date(date+'T00:00:00Z');thursday.setUTCDate(thursday.getUTCDate()+4-(thursday.getUTCDay()||7));const year=thursday.getUTCFullYear(),week=Math.ceil(((thursday-new Date(Date.UTC(year,0,1)))/86400000+1)/7);return year+'-W'+String(week).padStart(2,'0');}
  function options(id,entries){const selected=$(id).value;$(id).replaceChildren(...entries.map(([value,label])=>{const o=document.createElement('option');o.value=String(value);o.textContent=label;return o;}));$(id).value=selected;}
  function closeFilters(){for(const id of ['group','year','month','week','day'])$(id).pcpMulti?.controller.closeAll();}
@@ -17,56 +18,58 @@
  function selectedDates(){const days=vals('day'),weeks=vals('week');return dates().filter(d=>(!days.length||days.includes(d))&&(!weeks.length||weeks.includes(weekOf(d))));}
  function aggregateRows(type,allowed){return model[type].filter(r=>Object.keys(r.daily).some(d=>allowed.has(d)));}
  function sum(values){const valid=values.filter(v=>typeof v==='number'&&Number.isFinite(v));return valid.length?valid.reduce((n,v)=>n+v,0):null;}
- function fitColumns(){const table=$('plan'),scroll=table.closest('.pm-scroll'),style=getComputedStyle(scroll),indicator=parseFloat(style.getPropertyValue('--ffo-indicator')),unit=parseFloat(style.getPropertyValue('--ffo-unit')),count=Math.max(1,table.querySelectorAll('thead th').length-2),width=Math.max(innerWidth<=767?100:96,(scroll.clientWidth-indicator-unit)/Math.min(count,4));scroll.style.setProperty('--ffo-data',width+'px');table.style.width=(indicator+unit+count*width)+'px';}
+ function fitColumns(){const table=$('plan'),scroll=table.closest('.pm-scroll'),style=getComputedStyle(scroll),indicator=parseFloat(style.getPropertyValue('--ffo-indicator')),unit=parseFloat(style.getPropertyValue('--ffo-unit')),count=Math.max(1,table.querySelectorAll('thead th').length-2),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');ctx.font='600 11px '+getComputedStyle(table).fontFamily;const natural=Math.max(84,...[...table.querySelectorAll('.pm-period-cell')].map(c=>ctx.measureText(c.textContent.trim()).width+24)),available=Math.max(0,scroll.clientWidth-indicator-unit),slots=Math.max(1,Math.floor(available/natural)),width=Math.max(natural,available/Math.min(count,slots));scroll.style.setProperty('--ffo-data',width+'px');table.style.width=(indicator+unit+count*width)+'px';}
  function render(){
   const selected=selectedDates(),allowed=new Set(selected),groups=new Map();
   for(const date of selected){const k=mode==='dia'?date:mode==='semana'?weekOf(date):date.slice(0,7);if(!groups.has(k))groups.set(k,[]);groups.get(k).push(date);}
   const columns=[...groups].map(([id,days])=>({id,days,label:mode==='dia'?dateLabel(id):mode==='semana'?'Semana '+Number(id.slice(6))+' · '+id.slice(0,4):monthName(Number(id.slice(5)))+'/'+id.slice(0,4),title:dateLabel(days[0])+' a '+dateLabel(days.at(-1))}));
   const table=$('plan'),scroll=table.closest('.pm-scroll'),group=vals('group'),search=key($('search').value);
   table.querySelector('colgroup')?.remove();const cg=document.createElement('colgroup');cg.innerHTML='<col class="pm-indicator-col"><col class="pm-unit-col">'+columns.map(()=>'<col class="pm-data-col">').join('');table.prepend(cg);
-  table.querySelector('thead').innerHTML='<tr><th scope="col">Indicador</th><th scope="col" title="Unidade de medida">UM</th>'+columns.map((c,i)=>'<th scope="col" class="pm-period-cell pm-band-'+i%2+'" title="'+esc(c.title)+'">'+esc(c.label)+'</th>').join('')+'</tr>';
+  table.querySelector('thead').innerHTML='<tr><th scope="col">Indicador</th><th scope="col" title="Unidade de medida">UN</th>'+columns.map((c,i)=>'<th scope="col" class="pm-period-cell pm-band-'+i%2+'" title="'+esc(c.title)+'">'+esc(c.label)+'</th>').join('')+'</tr>';
   let html='',count=0;
   for(const type of ['industry','raw']){
    if(group.length&&!group.includes(type))continue;
    const allRows=aggregateRows(type,allowed),rows=allRows.filter(r=>!search||key(r.code+' '+r.label).includes(search));
    if(type==='raw')html+='<tr class="pm-section"><th colspan="'+(columns.length+2)+'"><span>Matéria-prima</span></th></tr>';
    function rowMarkup(r,total=false,index=0){
-    return '<tr class="'+(total?'pm-total':'pm-product')+' pm-row-'+index%2+'"><th scope="row">'+esc((r.code?r.code+' — ':'')+r.label)+'</th><td>'+esc(r.unit)+'</td>'+columns.map((c,i)=>{const moved=c.days.flatMap(d=>r.transfers?.[d]||[]),title=moved.length?'Inclui matéria-prima acumulada de dias sem produção: '+moved.map(x=>dateLabel(x.date)+' ('+fmt(x.qty)+' kg)').join(', '):'';return '<td class="pm-period-cell pm-band-'+i%2+'"'+(title?' title="'+esc(title)+'"':'')+'>'+fmt(sum(c.days.map(d=>r.daily[d])))+'</td>';}).join('')+'</tr>';
+    return '<tr class="'+(total?'pm-total':'pm-product')+' pm-row-'+index%2+'"><th scope="row">'+esc((r.code?r.code+' — ':'')+r.label)+'</th><td>TON</td>'+columns.map((c,i)=>{const moved=c.days.flatMap(d=>r.transfers?.[d]||[]),title=moved.length?'Inclui matéria-prima acumulada de dias sem produção: '+moved.map(x=>dateLabel(x.date)+' ('+fmt(x.qty/1000)+' TON)').join(', '):'',kg=sum(c.days.map(d=>r.daily[d]));return '<td class="pm-period-cell pm-band-'+i%2+'"'+(title?' title="'+esc(title)+'"':'')+'>'+(kg===null?'—':(kg/1000).toLocaleString('pt-BR',{maximumFractionDigits:3}))+'</td>';}).join('')+'</tr>';
    }
    rows.forEach((r,i)=>{html+=rowMarkup(r,false,i);count++;});
-   if(rows.length){const total={code:'',label:type==='industry'?'TOTAL PRODUZIDO (KG)':'TOTAL MATÉRIA-PRIMA (KG)',unit:'KG',daily:{},original:[]};
+   if(rows.length){const total={code:'',label:type==='industry'?'TOTAL PRODUZIDO (TON)':'TOTAL MATÉRIA-PRIMA (TON)',unit:'KG',daily:{},original:[]};
     // O total visível considera as linhas filtradas; sem pesquisa, coincide com o total oficial.
     for(const d of selected)total.daily[d]=sum(rows.map(r=>r.daily[d]));
     if(type==='industry'&&!search&&snapshots.length===1)total.original=[{row:snapshots[0].industry.find(r=>r.totalRow)}];
     html+=rowMarkup(total,true,rows.length);
    }else if(type==='raw'&&phase==='ready')html+='<tr class="pm-empty"><td colspan="'+(columns.length+2)+'">Matéria-prima não disponível para os filtros selecionados.</td></tr>';
   }
-  if(columns.length&&(!group.length||group.includes('raw'))){
+  if(columns.length){
    html+='<tr class="pm-section"><th colspan="'+(columns.length+2)+'"><span>Indicadores de desempenho</span></th></tr>';
    const planByDay=FfoIndicators.fromSnapshots(snapshots);
+   detailContext={model,columns,planByDay,cutoff,mode};
    const calculated=columns.map(c=>FfoIndicators.calculate(model,c.days,planByDay));
    const indicators=[
-    {label:'Aderência ao plano',field:'adherencePercent',formula:'Produtos/dia dentro de ±5% do Plano Até ÷ produtos/dia com plano positivo × 100. Plano diário ainda indisponível nesta consulta.'},
-    {label:'Rendimento da produção',field:'yieldPercent',formula:'Produção realizada ÷ matéria-prima alocada aos dias de produção × 100. Dias sem produção transferem a matéria-prima ao próximo dia com produção. Períodos sem base completa ficam sem percentual.'}
+    {label:'Aderência ao plano',kind:'adherence',field:'adherencePercent',formula:'Produtos/dia dentro de ±5% do Plano Até ÷ produtos/dia com base válida × 100. Abra para conferir cada produto e a cobertura do plano.'},
+    {label:'Rendimento da produção',kind:'yield',field:'yieldPercent',formula:'Média de pena/sangue e vísceras. Pena/sangue = farinha pena/sangue ÷ (resíduos de penas + sangue). Vísceras = média de farinha de vísceras ÷ resíduo de vísceras e óleo ÷ resíduo de vísceras. Todas as razões × 100.'}
    ];
    indicators.forEach((r,index)=>{
-    html+='<tr class="pm-product pm-row-'+index%2+'"><th scope="row" title="'+esc(r.formula)+'">'+esc(r.label)+'</th><td>%</td>'+columns.map((c,i)=>{
-     const result=calculated[i],v=result[r.field],title=v===null?(r.field==='adherencePercent'?'Plano diário indisponível para calcular a aderência.':'Matéria-prima sem base completa e positiva para os dias selecionados.'):(r.field==='adherencePercent'?result.inside+' de '+result.planned+' produtos/dia; base dispon?vel em '+result.planDays+' de '+result.selectedDays+' dias. '+r.formula:'Produ??o dispon?vel em '+result.productionDays+' dias e mat?ria-prima em '+result.materialDays+' dias. '+r.formula);
-     return '<td class="pm-period-cell pm-band-'+i%2+'" title="'+esc(title)+'">'+(v===null?'—':fmt(v)+'%')+'</td>';
+    html+='<tr class="pm-product pm-row-'+index%2+'"><th scope="row" title="'+esc(r.formula)+'"><button type="button" class="ffo-detail-link" data-ffo-detail="'+r.kind+'">'+esc(r.label)+'</button></th><td>%</td>'+columns.map((c,i)=>{
+     const result=calculated[i],v=result[r.field],title=v===null?(r.field==='adherencePercent'?'Plano diário indisponível para calcular a aderência.':'Um ou mais produtos estão sem produção informada ou matéria-prima positiva para o cálculo.'):(r.field==='adherencePercent'?result.inside+' de '+result.planned+' produtos/dia; plano disponível em '+result.planDays+' de '+result.selectedDays+' dias. '+r.formula:r.formula);
+     return '<td class="pm-period-cell pm-band-'+i%2+'" title="'+esc(title)+'"><button type="button" class="ffo-detail-link" data-ffo-detail="'+r.kind+'" data-ffo-column="'+i+'">'+(v===null?'—':fmt(v)+'%')+'</button></td>';
     }).join('')+'</tr>';
    });
   }
   if(!count)html='<tr class="pm-empty"><td colspan="'+(columns.length+2)+'">'+esc(phase==='loading'?'Consultando dados…':phase==='error'?'Não foi possível consultar os dados. Confira a mensagem acima.':'Nenhum registro para os filtros selecionados.')+'</td></tr>';
   table.querySelector('tbody').innerHTML=html;table.querySelector('tfoot').innerHTML='';
   fitColumns();
-  $('period').textContent=selected.length?dateLabel(selected[0])+' a '+dateLabel(selected.at(-1))+' · valores em kg · corte '+dateLabel(cutoff)+' (D−1)'+(vals('day').length||vals('week').length?' · totais dos dias filtrados':''):'';
+  $('period').textContent=selected.length?dateLabel(selected[0])+' a '+dateLabel(selected.at(-1))+' · valores em TON · corte '+dateLabel(cutoff)+' (D−1)'+(vals('day').length||vals('week').length?' · totais dos dias filtrados':''):'';
   $('tableTitle').textContent=mode==='dia'?'Indicadores por dia':mode==='semana'?'Indicadores por semana':'Indicadores por mês';
   const pending=model.pending.filter(r=>visiblePeriods.has(r.date.slice(0,7))),pendingQty=sum(pending.map(r=>r.qty));
-  $('allocationNote').textContent=phase==='ready'?'Dias sem valor de produção foram ocultados. A matéria-prima desses dias foi acumulada no próximo dia com produção, antes dos filtros de dia e semana. Os indicadores usam a produção e a matéria-prima totais dos dias selecionados; a pesquisa por produto não altera suas bases.'+(pendingQty?' '+fmt(pendingQty)+' kg pendentes: ainda não há próximo dia com produção disponível.':''):'';
+  const coverage=FfoIndicators.adherenceByProduct(selected,FfoIndicators.fromSnapshots(snapshots)),known=coverage.reduce((n,p)=>n+p.planned,0);
+  $('allocationNote').textContent=phase==='ready'?'Dias sem valor de produção foram ocultados. A matéria-prima desses dias foi acumulada no próximo dia com produção, antes dos filtros de dia e semana. Plano: '+known+' de '+selected.length*3+' produtos/dia com base válida na consulta. Abra os indicadores para conferir cada produto.'+(pendingQty?' '+(pendingQty/1000).toLocaleString('pt-BR',{maximumFractionDigits:3})+' TON pendentes: ainda não há próximo dia com produção disponível.':''):'';
   const periodKey=mode+'|'+columns.map(c=>c.id).join('|');if(lastPeriodKey!==periodKey){lastPeriodKey=periodKey;requestAnimationFrame(()=>{scroll.scrollLeft=scroll.scrollWidth;});}
  }
  function contract(data){if(data?.ok!==true||data.contrato!=='ffo-diario-v2')throw Error('A API respondeu com uma versão incompatível do Diário da indústria.');return data;}
- async function load(initial=false){const id=++generation;phase='loading';snapshots=[];model=FfoProductionDays.build([]);render();status('Consultando os períodos selecionados…');
+ async function load(initial=false){const id=++generation;details.close();detailContext=null;phase='loading';snapshots=[];model=FfoProductionDays.build([]);render();status('Consultando os períodos selecionados…');
   try{
    if(initial){const first=contract(await apiGet('/api/portal/fabrica_racao/plano-manual'));if(id!==generation)return;catalog=first.periodos||[];options('year',[...new Set(catalog.map(p=>String(p.ano)))].sort().map(y=>[y,y]));$('year').value=String(first.year||catalog[0]?.ano||'');syncMonths();$('month').value=String(first.month||catalog[0]?.mes||'');}
    const years=vals('year'),months=vals('month'),periods=catalog.filter(p=>(!years.length||years.includes(String(p.ano)))&&(!months.length||months.includes(String(Number(p.mes)))));
@@ -80,6 +83,7 @@
  PcpMulti.enhance($('ffoFilters'));
  for(const id of ['group','year','month','week','day']){const trigger=$(id+'Multi').querySelector('button');trigger.setAttribute('aria-label',$(id).getAttribute('aria-label'));}
  $('group').onchange=render;$('search').oninput=render;$('day').onchange=render;$('week').onchange=render;
+ $('plan').onclick=e=>{const b=e.target.closest('[data-ffo-detail]');if(!b||!detailContext)return;const index=b.dataset.ffoColumn;details.open(b.dataset.ffoDetail,{...detailContext,columns:index===undefined?detailContext.columns:[detailContext.columns[Number(index)]]});};
  $('year').onchange=()=>{syncMonths();load();};$('month').onchange=()=>load();
  $('refresh').onclick=()=>{closeFilters();load(!catalog.length);};
  $('clear').onclick=()=>{for(const id of ['group','year','month','week','day'])$(id).value='';$('search').value='';closeFilters();syncMonths();load(!catalog.length);};

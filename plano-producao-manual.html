@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FFO — Diário da indústria</title>
 <link rel="stylesheet" href="assets/vendor/geist/index.css"><link rel="stylesheet" href="assets/css/app.css"><link rel="stylesheet" href="assets/css/plano-producao-manual.css?v=20261215-progresso-topo">
-<link rel="stylesheet" href="assets/css/ffo-multiselect.css?v=20261214-pcp"><link rel="stylesheet" href="assets/css/ffo-table.css?v=20261214-d1-acumulo"></head><body class="pm-report" data-page="diario-fabrica"><main class="app-shell">
+<link rel="stylesheet" href="assets/css/ffo-multiselect.css?v=20261214-pcp"><link rel="stylesheet" href="assets/css/ffo-table.css?v=20261214-d1-acumulo"><link rel="stylesheet" href="assets/css/ffo-subreports.css?v=20261215-produtos-ton"></head><body class="pm-report" data-page="diario-fabrica"><main class="app-shell">
 <header class="page-header"><div><div class="eyebrow">FFO · Produção</div><h1>Diário da indústria</h1></div><div class="header-toolbar"><button type="button" class="icon-button" id="theme" aria-label="Alternar tema">☾</button></div></header>
 <section id="ffoFilters" class="card pm-filter-card" aria-label="Filtros"><div class="pm-filter-head"><h2>Filtros</h2><div class="pm-actions"><button type="button" class="button" id="refresh">Atualizar</button><button type="button" class="button button-ghost-danger" id="clear">Limpar filtros</button></div></div><div class="pm-filter-grid"><div class="pm-filter-field"><span id="groupLabel">Grupo</span><select id="group" aria-label="Grupo"><option value="">Todos</option><option value="industry">Produção</option><option value="raw">Matéria-prima</option></select></div><div class="pm-filter-field"><span id="yearLabel">Ano</span><select id="year" aria-label="Ano"></select></div><div class="pm-filter-field"><span id="monthLabel">Mês</span><select id="month" aria-label="Mês"></select></div><div class="pm-filter-field"><span id="weekLabel">Semana</span><select id="week" aria-label="Semana"></select></div><div class="pm-filter-field"><span id="dayLabel">Dia</span><select id="day" aria-label="Dia"></select></div><div class="pm-filter-field"><label for="search">Produto</label><input id="search" type="search" placeholder="Pesquisar código ou descrição"></div></div></section>
 <p id="status" role="status" aria-live="polite">Consultando dados do banco…</p>
@@ -20,14 +20,16 @@
  <p>Entram na contagem somente produtos com Plano Até positivo e produção informada. Produção zero é um valor válido; campo vazio é excluído. Linhas de total e de grupo não são produtos.</p>
  <p>Na semana e no mês, divide a soma dos produtos/dia aderentes pela soma dos produtos/dia válidos. Não calcula média dos percentuais diários. Sem base válida, exibe —.</p>
  <h3>Rendimento da produção</h3>
- <pre>Soma da produção disponível
-÷ soma da matéria-prima alocada disponível × 100</pre>
+ <pre>Pena/sangue = farinha pena/sangue ÷ (resíduos de penas + sangue) × 100
+Vísceras = média de (farinha de vísceras ÷ resíduos de vísceras × 100)
+e (óleo ÷ resíduos de vísceras × 100)
+Rendimento geral = média de pena/sangue e vísceras</pre>
  <p>A matéria-prima recebida em dias sem produção é acumulada no próximo dia com produção disponível, antes dos filtros de dia e semana. Sem próximo dia disponível, fica pendente e não entra no denominador.</p>
- <p>Na semana e no mês, divide os totais disponíveis do período; não calcula média dos percentuais diários. Produção e matéria-prima podem ter coberturas diferentes. Sem produção informada ou sem matéria-prima total positiva, exibe —.</p>
+ <p>Na semana e no mês, cada razão usa as bases acumuladas dos dias selecionados. Depois calcula as médias dos grupos descritas acima. Sem base válida em algum componente necessário, exibe —. O detalhamento mostra separadamente os três produtos, sem juntar farinha e óleo.</p>
  <h3>Produção e matéria-prima</h3>
- <p>Os valores em kg são somados nos dias selecionados. Aderência e rendimento usam as bases totais desses dias; a pesquisa textual por produto não altera as bases dos indicadores. O corte da tela é D−1, no horário de Brasília.</p>
+ <p>Na tela, os pesos são exibidos em TON: peso original em kg ÷ 1.000. Os dados originais permanecem em kg. Aderência e rendimento usam as bases totais desses dias; a pesquisa textual por produto não altera as bases dos indicadores. O corte da tela é D−1, no horário de Brasília.</p>
 </dialog>
 
 
 
-<script src="assets/js/config.js"></script><script src="assets/js/factory-access.js"></script><script src="assets/js/api.js?v=20261215-progresso-topo"></script><script src="assets/js/filters.js?v=20261214-pcp"></script><script src="assets/js/pcp-multiselect.js?v=20261214-pcp"></script><script src="assets/js/ffo-production-days.js?v=20261214-d1-acumulo"></script><script src="assets/js/ffo-indicators.js?v=20261215-contrato-dados"></script><script src="assets/js/diario-painel.js?v=20261215-contrato-dados"></script><script src="assets/js/sidebar.js?v=20261214-diario-industria"></script><script src="assets/js/ffo-formulas.js?v=20261215-fx"></script></body></html>
+<script src="assets/js/config.js"></script><script src="assets/js/factory-access.js"></script><script src="assets/js/api.js?v=20261215-progresso-topo"></script><script src="assets/js/filters.js?v=20261214-pcp"></script><script src="assets/js/pcp-multiselect.js?v=20261214-pcp"></script><script src="assets/js/ffo-production-days.js?v=20261214-d1-acumulo"></script><script src="assets/js/ffo-indicators.js?v=20261215-produtos-ton"></script><script src="assets/vendor/echarts/echarts.min.js"></script><script src="assets/js/ffo-indicator-details.js?v=20261215-produtos-ton"></script><script src="assets/js/diario-painel.js?v=20261215-produtos-ton"></script><script src="assets/js/sidebar.js?v=20261214-diario-industria"></script><script src="assets/js/ffo-formulas.js?v=20261215-fx"></script></body></html>

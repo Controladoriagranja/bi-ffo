@@ -1,0 +1,37 @@
+/* Dimensões e comportamento dos diálogos do Cirúrgico, isolados no FFO. */
+.pm-report .ffo-sub-dialog{padding:0;border:1px solid var(--border);border-radius:12px;width:min(1100px,calc(100vw - 32px));max-width:none;max-height:calc(100dvh - 32px);background:var(--card);color:var(--foreground);box-shadow:0 16px 60px #0003;overflow:hidden}
+.pm-report .ffo-sub-dialog[open]{display:flex;flex-direction:column}
+.pm-report .ffo-sub-dialog::backdrop{background:#0007}
+.pm-report .ffo-sub-dialog.ffo-sub-maximized{width:calc(100vw - 16px);height:calc(100dvh - 16px);max-height:calc(100dvh - 16px);margin:auto}
+.pm-report .ffo-sub-dialog .ffo-sub-header{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;padding:16px 18px;border-bottom:1px solid var(--border);flex:none}
+.pm-report .ffo-sub-dialog .ffo-sub-header h2{font-size:17px;line-height:1.4;margin:0}
+.pm-report .ffo-sub-dialog .ffo-sub-header p{font-size:12px;line-height:1.5;color:var(--muted-foreground);margin:5px 0 0}
+.ffo-sub-actions{display:flex;gap:8px;flex:none}
+.pm-report .ffo-sub-actions .button{border:1px solid var(--border);background:var(--card);color:var(--foreground)}
+.ffo-sub-filters{display:flex;align-items:flex-end;flex-wrap:wrap;gap:10px;padding:12px 18px 4px;flex:none}
+.ffo-sub-filters>.pm-filter-field{width:230px;max-width:100%;min-width:0}
+.ffo-sub-filters .checkbox-multiselect-panel{width:min(300px,calc(100vw - 48px));min-width:0;max-height:300px}
+.ffo-sub-filters .checkbox-multiselect-list{max-height:220px}
+.ffo-sub-filters select[hidden]{display:none!important}
+.ffo-sub-filters .checkbox-option[hidden]{display:none}
+.ffo-sub-filters .checkbox-option{display:flex;flex-direction:row;align-items:center;gap:8px}
+.ffo-sub-filters .checkbox-option input{width:14px;height:14px;min-height:0;flex:none;margin:0;padding:0}
+.ffo-sub-tabs{display:flex;gap:4px;margin-left:auto}
+.ffo-sub-tabs [aria-pressed=true]{color:var(--primary);border:1px solid var(--primary)}
+.ffo-sub-body{overflow:auto;min-height:0;padding:8px 18px 18px;flex:1}
+.pm-report .ffo-sub-note{font-size:11px;line-height:1.6;color:var(--muted-foreground);margin:4px 0 12px}
+.pm-report .ffo-sub-dialog h3{font-size:12px;margin:18px 0 8px;color:var(--primary)}
+.ffo-sub-scroll{overflow:auto;max-height:46dvh;scrollbar-color:#918b86 #f0ece7}
+.pm-report .ffo-sub-scroll table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;font-size:11px;font-variant-numeric:tabular-nums}
+.pm-report .ffo-sub-scroll th,.pm-report .ffo-sub-scroll td{padding:5px 9px;line-height:16px;white-space:nowrap;text-align:center;border:0;border-bottom:1px solid var(--border);min-width:100px}
+.pm-report .ffo-sub-scroll thead th{position:sticky;top:0;z-index:3;background:var(--card);border-top:2px solid #8b2631;border-bottom:1px solid #821b2b;color:var(--foreground)}
+.pm-report .ffo-sub-scroll tr>:first-child{position:sticky;left:0;min-width:180px;z-index:2;background:var(--card)}
+.pm-report .ffo-sub-scroll thead tr>:first-child{z-index:4}
+.pm-report .ffo-sub-scroll tbody tr:nth-child(even)>*{background:var(--muted)}
+.pm-report .ffo-sub-scroll tbody td{font-weight:600}
+.ffo-sub-chart{height:clamp(250px,48dvh,500px);width:100%;min-width:0}
+.ffo-sub-chart[hidden],.ffo-sub-scroll[hidden]{display:none!important}
+.ffo-detail-link{border:0;background:transparent;color:inherit;padding:0;font:inherit;font-weight:inherit;line-height:inherit;min-height:0;height:auto;cursor:pointer;text-align:inherit}
+.ffo-detail-link:hover{text-decoration:underline;text-underline-offset:3px}
+.ffo-detail-link:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+@media(max-width:767px){.pm-report .ffo-sub-dialog{width:calc(100vw - 24px);height:85dvh;max-height:85dvh}.pm-report .ffo-sub-dialog .ffo-sub-header{padding:12px;gap:8px;flex-wrap:wrap}.pm-report .ffo-sub-dialog .ffo-sub-header h2{font-size:15px}.ffo-sub-actions{margin-left:auto}.ffo-sub-filters{padding:10px 12px 0;gap:8px}.ffo-sub-filters>.pm-filter-field{width:calc(50% - 4px)}.ffo-sub-filters>.pm-filter-field:nth-child(2) .checkbox-multiselect-panel{left:auto;right:0}.ffo-sub-body{padding:8px 12px 12px}.pm-report .ffo-sub-scroll tr>:first-child{min-width:130px;max-width:150px;white-space:normal}.ffo-sub-tabs{margin-left:0}}
