@@ -4,7 +4,8 @@
  const valid=v=>typeof v==='number'&&Number.isFinite(v);
  const numeric=v=>v===null||v===undefined||String(v).trim()===''?null:(Number.isFinite(Number(v))?Number(v):null);
  const code=v=>/^\d+$/.test(String(v??''))?String(Number(v)):String(v??'');
- const products=[{code:'377',label:'Farinha de vísceras',materials:['127']},{code:'378',label:'Farinha pena/sangue',materials:['124','206']},{code:'379',label:'Óleo de vísceras',materials:['127']}];
+ const products=[{code:'377',label:'Farinha de Vísceras',materials:['127']},{code:'378',label:'Farinha Pena/Sangue',materials:['124','206']},{code:'379',label:'Óleo de Vísceras',materials:['127']}];
+ function displayName(value){let position=0;const small=new Set(['a','o','as','os','de','da','do','das','dos','e','em','no','na','nos','nas','ao','aos','à','às','por','para','com']);return String(value??'').toLocaleLowerCase('pt-BR').replace(/\p{L}[\p{L}\p{M}]*/gu,word=>{const first=position++===0;if(['kg','ton','un','ffo'].includes(word))return word.toUpperCase();return !first&&small.has(word)?word:word[0].toLocaleUpperCase('pt-BR')+word.slice(1);});}
  function fromSnapshots(snapshots){
   const days={},seen=new Map();
   for(const snapshot of snapshots){
@@ -24,7 +25,8 @@
  }
  function sumCodes(rows,codes,days){const values=rows.filter(r=>codes.includes(code(r.code))).flatMap(r=>days.map(d=>r.daily[d])).filter(valid);return values.length?values.reduce((a,b)=>a+b,0):null;}
  function yields(model,days){
-  const perProduct=products.map(p=>{const produced=sumCodes(model.industry,[p.code],days),material=sumCodes(model.raw,p.materials,days);return {...p,produced,material,percent:valid(produced)&&valid(material)&&material>0?produced/material*100:null};});
+  const visceraCodes=[...new Set(model.raw.filter(r=>!r.totalRow&&r.code!=null&&String(r.code)!=='').map(r=>code(r.code)).filter(c=>!['124','206'].includes(c)))];
+  const perProduct=products.map(p=>{const materials=p.code==='378'?p.materials:visceraCodes,produced=sumCodes(model.industry,[p.code],days),material=sumCodes(model.raw,materials,days);return {...p,materials,produced,material,percent:valid(produced)&&valid(material)&&material>0?produced/material*100:null};});
   const get=c=>perProduct.find(p=>p.code===c).percent,viscera=valid(get('377'))&&valid(get('379'))?(get('377')+get('379'))/2:null;
   return {perProduct,viscera,featherBlood:get('378'),percent:valid(viscera)&&valid(get('378'))?(viscera+get('378'))/2:null};
  }
@@ -62,6 +64,6 @@
  }
  // Escala visual do Cirúrgico: referência 85%, desvio relativo de 1% e 3%.
  function adherenceBand(percent){if(!valid(percent))return '';const adverse=(85-percent)/85*100;return adverse<=1e-9?'ffo-good':adverse<=1+1e-9?'ffo-warning':adverse<3-1e-9?'ffo-orange':'ffo-bad';}
- const api={calculate,fromSnapshots,yields,adherenceByProduct,products,adherenceBand};
+ const api={calculate,fromSnapshots,yields,adherenceByProduct,products,adherenceBand,displayName};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.FfoIndicators=api;
 })(typeof window==='undefined'?globalThis:window);

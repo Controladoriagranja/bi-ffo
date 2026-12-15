@@ -1,17 +1,16 @@
-BI FFO — Diário da indústria — 15/12/2026
-Atualização somente do frontend. Não altera PCP, API, SQL, Docker ou Worker.
-UN substitui UM. Pesos são exibidos em TON, dividindo os kg originais por 1.000, sem alterar os dados de origem.
-Larguras das colunas de período são uniformes e ajustadas pelo conteúdo e pelo espaço disponível. Colunas de rótulo e unidade permanecem fixas.
-Rendimento por produto:
-- 378 farinha pena/sangue / (124 resíduos penas + 206 resíduos sangue) * 100.
-- 377 farinha de vísceras / 127 resíduos de vísceras * 100.
-- 379 óleo de vísceras / 127 resíduos de vísceras * 100.
-Grupo vísceras = média dos rendimentos dos produtos 377 e 379.
-Rendimento geral = média do grupo vísceras e do rendimento do produto 378.
-Semana/mês recalculam as razões pelas bases acumuladas, antes das médias dos grupos. Não somam percentuais diários. Se faltar base necessária, exibem —.
-Aderência conserva a contagem de produtos/dia com plano positivo e realizado válido dentro de ±5%, incluindo os limites. O detalhamento mostra os três produtos separadamente e os registros individuais de Plano Até e Produção Até, sem somar os valores de planos acumulados.
-Plano diário vem somente do contrato ffo-plano-diario-v1 devolvido pela API no campo plano_diario. Não se cria plano a partir do Diário nem se reutiliza o Plano Mestre antigo. A cobertura válida/ausente é mostrada na tela e no detalhamento. Este pacote não confirma que o servidor possui planos para todos os dias desde setembro.
-Clique no rótulo de um indicador para abrir todos os períodos filtrados, ou no percentual de uma célula para abrir apenas aquele período. Sub-relatórios têm Ano, Mês, Semana, Dia e Produto, nesta ordem, com a mesma seleção múltipla da tela principal. Permitem mudar o período independentemente da seleção ao fundo, usando o histórico retornado pela API. Não há gráfico. Mantidos Dia/Semana/Mês, maximizar/restaurar, fechar e Escape. A tabela inferior tem ordenação por todos os cabeçalhos, com valores numéricos e datas reais; ausências permanecem no fim.
-Preservados D−1 em America/Sao_Paulo, ocultação dos dias sem produção e alocação da matéria-prima para o próximo dia com produção. Sem próxima produção até o corte, a matéria-prima permanece pendente.
-Publicar este frontend no bi-ffo, preservando .git. Nada foi publicado automaticamente.
-Validação local com dados simulados: 1920, 1440, 1366 e 390px; cálculos, limites de ±5%, planos ausentes, deduplicação, filtros independentes, ordenação de datas e números, ausência de gráfico, diálogos e falhas de sessão. Não substitui conferência no SQL/servidor publicado.
+BI FFO — Diário da indústria — responsividade e rendimento por produto
+Atualização somente do frontend. Publicar no bi-ffo, preservando .git. Não altera API, SQL, Docker, Worker ou PCP.
+Altura da tabela usa o espaço disponível da janela e responde a redimensionamento, zoom e mudanças de altura dos filtros. Mantém cabeçalhos e colunas iniciais fixos.
+Colunas dos períodos com autosize uniforme. Exibição em TON (kg original dividido por 1.000); UN no cabeçalho.
+Nomes dos indicadores em iniciais maiúsculas, com conectivos em minúsculas e unidades preservadas.
+Ordem do quadro de desempenho: Aderência ao Plano, Farinha de Vísceras, Farinha Pena/Sangue, Óleo de Vísceras, Rendimento da Produção.
+Base de Pena/Sangue: códigos 124 + 206. Base de vísceras: código 127 e todos os demais itens de matéria-prima, exceto 124 e 206. Os itens extras entram na base tanto da farinha de vísceras quanto do óleo.
+Rendimento por produto = produção / base correspondente * 100.
+Grupo vísceras = média dos rendimentos da farinha de vísceras e do óleo.
+Rendimento geral = média do grupo vísceras e do rendimento de pena/sangue.
+Semana/mês usam razões das bases acumuladas antes das médias dos grupos. Sem base necessária, exibem —.
+Cada rendimento abre somente o produto/indicador clicado. O geral abre somente Rendimento da Produção. Limpar os filtros ou mudar o período não inclui os outros produtos nesse sub-relatório.
+A aderência mantém os três produtos separados, tolerância ±5%, cores iguais ao PCP e contagens de produtos/dia com base válida. A cobertura do plano é indicada, sem inventar valores para dias ausentes.
+Sub-relatórios: Ano, Mês, Semana, Dia, Produto; seleção múltipla; Dia/Semana/Mês; tabela inferior ordenável; maximizar/restaurar; fechar/Escape. Sem gráfico.
+Preservados D−1 no fuso America/Sao_Paulo, ocultação de dias sem produção, alocação de matéria-prima ao próximo dia com produção e indicação de saldos pendentes.
+Testes locais com API simulada: 1920/1440/1366/390px, expansão da altura, fórmulas e itens extras, ordem e nomes, unidade TON e foco exclusivo dos sub-relatórios. Nada publicado automaticamente.
