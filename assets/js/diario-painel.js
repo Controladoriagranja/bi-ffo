@@ -43,7 +43,7 @@
   }
   if(columns.length&&(!group.length||group.includes('raw'))){
    html+='<tr class="pm-section"><th colspan="'+(columns.length+2)+'"><span>Indicadores de desempenho</span></th></tr>';
-   const planByDay=Object.assign({},...snapshots.map(s=>s.aderencia_diaria||{}));
+   const planByDay=FfoIndicators.fromSnapshots(snapshots);
    const calculated=columns.map(c=>FfoIndicators.calculate(model,c.days,planByDay));
    const indicators=[
     {label:'Aderência ao plano',field:'adherencePercent',formula:'Produtos/dia dentro de ±5% do Plano Até ÷ produtos/dia com plano positivo × 100. Plano diário ainda indisponível nesta consulta.'},
@@ -51,7 +51,7 @@
    ];
    indicators.forEach((r,index)=>{
     html+='<tr class="pm-product pm-row-'+index%2+'"><th scope="row" title="'+esc(r.formula)+'">'+esc(r.label)+'</th><td>%</td>'+columns.map((c,i)=>{
-     const result=calculated[i],v=result[r.field],title=v===null?(r.field==='adherencePercent'?'Plano diário indisponível para calcular a aderência.':'Matéria-prima sem base completa e positiva para os dias selecionados.'):r.formula;
+     const result=calculated[i],v=result[r.field],title=v===null?(r.field==='adherencePercent'?'Plano diário indisponível para calcular a aderência.':'Matéria-prima sem base completa e positiva para os dias selecionados.'):(r.field==='adherencePercent'?result.inside+' de '+result.planned+' produtos/dia; base dispon?vel em '+result.planDays+' de '+result.selectedDays+' dias. '+r.formula:'Produ??o dispon?vel em '+result.productionDays+' dias e mat?ria-prima em '+result.materialDays+' dias. '+r.formula);
      return '<td class="pm-period-cell pm-band-'+i%2+'" title="'+esc(title)+'">'+(v===null?'—':fmt(v)+'%')+'</td>';
     }).join('')+'</tr>';
    });
