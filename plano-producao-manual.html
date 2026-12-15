@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FFO — Diário da indústria</title>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>FFO — Diário da Indústria</title>
 <link rel="stylesheet" href="assets/vendor/geist/index.css"><link rel="stylesheet" href="assets/css/app.css"><link rel="stylesheet" href="assets/css/plano-producao-manual.css?v=20261215-progresso-topo">
 <link rel="stylesheet" href="assets/css/ffo-multiselect.css?v=20261214-pcp"><link rel="stylesheet" href="assets/css/ffo-table.css?v=20261214-d1-acumulo"><link rel="stylesheet" href="assets/css/ffo-subreports.css?v=20261215-responsivo-produtos"></head><body class="pm-report" data-page="diario-fabrica"><main class="app-shell">
-<header class="page-header"><div><div class="eyebrow">FFO · Produção</div><h1>Diário da indústria</h1></div><div class="header-toolbar"><button type="button" class="icon-button" id="theme" aria-label="Alternar tema">☾</button></div></header>
+<header class="page-header"><div><div class="eyebrow">FÁBRICA DE FARINHA E ÓLEO</div><h1>Diário da Indústria</h1></div><div class="header-toolbar"><button type="button" class="icon-button" id="theme" aria-label="Alternar tema">☾</button></div></header>
 <section id="ffoFilters" class="card pm-filter-card" aria-label="Filtros"><div class="pm-filter-head"><h2>Filtros</h2><div class="pm-actions"><button type="button" class="button" id="refresh">Atualizar</button><button type="button" class="button button-ghost-danger" id="clear">Limpar filtros</button></div></div><div class="pm-filter-grid"><div class="pm-filter-field"><span id="groupLabel">Grupo</span><select id="group" aria-label="Grupo"><option value="">Todos</option><option value="industry">Produção</option><option value="raw">Matéria-prima</option></select></div><div class="pm-filter-field"><span id="yearLabel">Ano</span><select id="year" aria-label="Ano"></select></div><div class="pm-filter-field"><span id="monthLabel">Mês</span><select id="month" aria-label="Mês"></select></div><div class="pm-filter-field"><span id="weekLabel">Semana</span><select id="week" aria-label="Semana"></select></div><div class="pm-filter-field"><span id="dayLabel">Dia</span><select id="day" aria-label="Dia"></select></div><div class="pm-filter-field"><label for="search">Produto</label><input id="search" type="search" placeholder="Pesquisar código ou descrição"></div></div></section>
 <p id="status" role="status" aria-live="polite">Consultando dados do banco…</p>
 <section class="card pm-main"><header class="pm-table-heading"><div><h2 id="tableTitle">Indicadores por dia</h2><p id="period"></p></div><div class="pm-tools"><fieldset class="pm-period-flags" aria-label="Agrupamento da tabela"><legend>Período</legend><label><input type="radio" name="period" value="dia" checked><span>Dia</span></label><label><input type="radio" name="period" value="semana"><span>Semana</span></label><label><input type="radio" name="period" value="mes"><span>Mês</span></label></fieldset><button type="button" class="icon-button pm-fx" id="formulasButton" aria-label="Consultar fórmulas dos indicadores" aria-haspopup="dialog" aria-controls="formulasDialog" title="Fórmulas dos indicadores">ƒx</button></div></header>
-<div class="pm-scroll" tabindex="0" role="region" aria-label="Diário da indústria"><table id="plan"><thead></thead><tbody></tbody><tfoot></tfoot></table></div><p id="allocationNote" class="pm-allocation-note" role="status"></p>
+<div class="pm-scroll" tabindex="0" role="region" aria-label="Diário da Indústria"><table id="plan"><thead></thead><tbody></tbody><tfoot></tfoot></table></div><p id="allocationNote" class="pm-allocation-note" role="status"></p>
 </section>
 
 </main>
 
 <dialog id="formulasDialog" aria-labelledby="formulasTitle">
- <header><div><div class="eyebrow">Fórmulas do relatório</div><h2 id="formulasTitle">Diário da indústria</h2></div><form method="dialog"><button class="icon-button" aria-label="Fechar fórmulas">×</button></form></header>
+ <header><div><div class="eyebrow">Fórmulas do relatório</div><h2 id="formulasTitle">Diário da Indústria</h2></div><form method="dialog"><button class="icon-button" aria-label="Fechar fórmulas">×</button></form></header>
  <h3>Aderência ao plano</h3>
  <pre>Produtos/dia dentro de ±5% do Plano Até
 ÷ produtos/dia com base válida × 100</pre>
