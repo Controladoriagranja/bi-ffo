@@ -54,7 +54,7 @@
    indicators.forEach((r,index)=>{
     html+='<tr class="pm-product pm-row-'+index%2+'"><th scope="row" title="'+esc(r.formula)+'"><button type="button" class="ffo-detail-link" data-ffo-detail="'+r.kind+'">'+esc(r.label)+'</button></th><td>%</td>'+columns.map((c,i)=>{
      const result=calculated[i],v=result[r.field],title=v===null?(r.field==='adherencePercent'?'Plano diário indisponível para calcular a aderência.':'Um ou mais produtos estão sem produção informada ou matéria-prima positiva para o cálculo.'):(r.field==='adherencePercent'?result.inside+' de '+result.planned+' produtos/dia; plano disponível em '+result.planDays+' de '+result.selectedDays+' dias. '+r.formula:r.formula);
-     return '<td class="pm-period-cell pm-band-'+i%2+'" title="'+esc(title)+'"><button type="button" class="ffo-detail-link" data-ffo-detail="'+r.kind+'" data-ffo-column="'+i+'">'+(v===null?'—':fmt(v)+'%')+'</button></td>';
+     return '<td class="pm-period-cell pm-band-'+i%2+' '+(r.kind==='adherence'?FfoIndicators.adherenceBand(v):'')+'" title="'+esc(title)+'"><button type="button" class="ffo-detail-link" data-ffo-detail="'+r.kind+'" data-ffo-column="'+i+'">'+(v===null?'—':fmt(v)+'%')+'</button></td>';
     }).join('')+'</tr>';
    });
   }

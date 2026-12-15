@@ -60,6 +60,8 @@
    productionDays,materialDays,planDays,missingProducts,selectedDays:days.length
   };
  }
- const api={calculate,fromSnapshots,yields,adherenceByProduct,products};
+ // Escala visual do Cirúrgico: referência 85%, desvio relativo de 1% e 3%.
+ function adherenceBand(percent){if(!valid(percent))return '';const adverse=(85-percent)/85*100;return adverse<=1e-9?'ffo-good':adverse<=1+1e-9?'ffo-warning':adverse<3-1e-9?'ffo-orange':'ffo-bad';}
+ const api={calculate,fromSnapshots,yields,adherenceByProduct,products,adherenceBand};
  if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.FfoIndicators=api;
 })(typeof window==='undefined'?globalThis:window);
