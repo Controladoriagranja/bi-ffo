@@ -37,7 +37,11 @@ const ApiActivity = (() => {
         group.className = 'api-header-status';
         meta.before(group);
         group.append(notice, meta);
-      } else document.body.appendChild(notice);
+      } else {
+        const toolbar = document.querySelector('.page-header .header-toolbar');
+        if (toolbar) toolbar.prepend(notice);
+        else document.body.appendChild(notice);
+      }
     }
     const date = notice.parentElement?.querySelector('.update-meta strong');
     if (date && typeof getComputedStyle === 'function') notice.style.setProperty('--api-activity-font-size', getComputedStyle(date).fontSize);
