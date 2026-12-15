@@ -41,13 +41,28 @@
     html+=rowMarkup(total,true,rows.length);
    }else if(type==='raw'&&phase==='ready')html+='<tr class="pm-empty"><td colspan="'+(columns.length+2)+'">Matéria-prima não disponível para os filtros selecionados.</td></tr>';
   }
+  if(columns.length&&(!group.length||group.includes('raw'))){
+   html+='<tr class="pm-section"><th colspan="'+(columns.length+2)+'"><span>Indicadores de desempenho</span></th></tr>';
+   const planByDay=Object.assign({},...snapshots.map(s=>s.aderencia_diaria||{}));
+   const calculated=columns.map(c=>FfoIndicators.calculate(model,c.days,planByDay));
+   const indicators=[
+    {label:'Aderência ao plano',field:'adherencePercent',formula:'Produtos/dia dentro de ±5% do Plano Até ÷ produtos/dia com plano positivo × 100. Plano diário ainda indisponível nesta consulta.'},
+    {label:'Rendimento da produção',field:'yieldPercent',formula:'Produção realizada ÷ matéria-prima alocada aos dias de produção × 100. Dias sem produção transferem a matéria-prima ao próximo dia com produção. Períodos sem base completa ficam sem percentual.'}
+   ];
+   indicators.forEach((r,index)=>{
+    html+='<tr class="pm-product pm-row-'+index%2+'"><th scope="row" title="'+esc(r.formula)+'">'+esc(r.label)+'</th><td>%</td>'+columns.map((c,i)=>{
+     const result=calculated[i],v=result[r.field],title=v===null?(r.field==='adherencePercent'?'Plano diário indisponível para calcular a aderência.':'Matéria-prima sem base completa e positiva para os dias selecionados.'):r.formula;
+     return '<td class="pm-period-cell pm-band-'+i%2+'" title="'+esc(title)+'">'+(v===null?'—':fmt(v)+'%')+'</td>';
+    }).join('')+'</tr>';
+   });
+  }
   if(!count)html='<tr class="pm-empty"><td colspan="'+(columns.length+2)+'">'+esc(phase==='loading'?'Consultando dados…':phase==='error'?'Não foi possível consultar os dados. Confira a mensagem acima.':'Nenhum registro para os filtros selecionados.')+'</td></tr>';
   table.querySelector('tbody').innerHTML=html;table.querySelector('tfoot').innerHTML='';
   fitColumns();
   $('period').textContent=selected.length?dateLabel(selected[0])+' a '+dateLabel(selected.at(-1))+' · valores em kg · corte '+dateLabel(cutoff)+' (D−1)'+(vals('day').length||vals('week').length?' · totais dos dias filtrados':''):'';
   $('tableTitle').textContent=mode==='dia'?'Indicadores por dia':mode==='semana'?'Indicadores por semana':'Indicadores por mês';
   const pending=model.pending.filter(r=>visiblePeriods.has(r.date.slice(0,7))),pendingQty=sum(pending.map(r=>r.qty));
-  $('allocationNote').textContent=phase==='ready'?'Dias sem valor de produção foram ocultados. A matéria-prima desses dias foi acumulada no próximo dia com produção, antes dos filtros de dia e semana.'+(pendingQty?' '+fmt(pendingQty)+' kg pendentes: ainda não há próximo dia com produção disponível.':''):'';
+  $('allocationNote').textContent=phase==='ready'?'Dias sem valor de produção foram ocultados. A matéria-prima desses dias foi acumulada no próximo dia com produção, antes dos filtros de dia e semana. Os indicadores usam a produção e a matéria-prima totais dos dias selecionados; a pesquisa por produto não altera suas bases.'+(pendingQty?' '+fmt(pendingQty)+' kg pendentes: ainda não há próximo dia com produção disponível.':''):'';
   const periodKey=mode+'|'+columns.map(c=>c.id).join('|');if(lastPeriodKey!==periodKey){lastPeriodKey=periodKey;requestAnimationFrame(()=>{scroll.scrollLeft=scroll.scrollWidth;});}
  }
  function contract(data){if(data?.ok!==true||data.contrato!=='ffo-diario-v2')throw Error('A API respondeu com uma versão incompatível do Diário da indústria.');return data;}
