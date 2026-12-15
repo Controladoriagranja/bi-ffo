@@ -51,7 +51,7 @@
    const productYields=columns.map(c=>FfoIndicators.yields(model,c.days).perProduct);
    const indicators=[
     {label:'Aderência ao plano',kind:'adherence',field:'adherencePercent',formula:'Produtos/dia dentro de ±5% do Plano Até ÷ produtos/dia com base válida × 100. Abra para conferir cada produto e a cobertura do plano.'},
-    ...FfoIndicators.products.map(p=>({label:p.label,kind:'yield',product:p.code,formula:p.code==='378'?'Farinha Pena/Sangue ÷ (resíduos de penas + sangue) × 100.':'Produção do produto ÷ (resíduo de vísceras + demais matérias-primas, exceto penas e sangue) × 100.'})),
+    ...FfoIndicators.products.map(p=>({label:'Rendimento '+p.label,kind:'yield',product:p.code,formula:p.code==='378'?'Farinha Pena/Sangue ÷ (resíduos de penas + sangue) × 100.':'Produção do produto ÷ (resíduo de vísceras + demais matérias-primas, exceto penas e sangue) × 100.'})),
     {label:'Rendimento da produção',kind:'yield',product:'general',field:'yieldPercent',formula:'Média de pena/sangue e vísceras. Pena/sangue = farinha pena/sangue ÷ (resíduos de penas + sangue). Vísceras = média dos rendimentos de farinha de vísceras e óleo, ambos usando resíduos de vísceras e demais matérias-primas, exceto penas e sangue.'}
    ];
    indicators.forEach((r,index)=>{
