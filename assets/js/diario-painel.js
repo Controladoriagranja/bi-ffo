@@ -83,7 +83,7 @@
  PcpMulti.enhance($('ffoFilters'));
  for(const id of ['group','year','month','week','day']){const trigger=$(id+'Multi').querySelector('button');trigger.setAttribute('aria-label',$(id).getAttribute('aria-label'));}
  $('group').onchange=render;$('search').oninput=render;$('day').onchange=render;$('week').onchange=render;
- $('plan').onclick=e=>{const b=e.target.closest('[data-ffo-detail]');if(!b||!detailContext)return;const index=b.dataset.ffoColumn;details.open(b.dataset.ffoDetail,{...detailContext,columns:index===undefined?detailContext.columns:[detailContext.columns[Number(index)]]});};
+ $('plan').onclick=e=>{const b=e.target.closest('[data-ffo-detail]');if(!b||!detailContext)return;const index=b.dataset.ffoColumn,columns=index===undefined?detailContext.columns:[detailContext.columns[Number(index)]],initialFilters=index===undefined?{years:vals('year'),months:vals('month'),weeks:vals('week'),days:vals('day')}:{years:[...new Set(columns[0].days.map(d=>d.slice(0,4)))],months:[...new Set(columns[0].days.map(d=>String(Number(d.slice(5,7)))))],weeks:[],days:columns[0].days};details.open(b.dataset.ffoDetail,{...detailContext,columns,initialFilters});};
  $('year').onchange=()=>{syncMonths();load();};$('month').onchange=()=>load();
  $('refresh').onclick=()=>{closeFilters();load(!catalog.length);};
  $('clear').onclick=()=>{for(const id of ['group','year','month','week','day'])$(id).value='';$('search').value='';closeFilters();syncMonths();load(!catalog.length);};
