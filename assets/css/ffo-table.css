@@ -1,6 +1,6 @@
 /* Mesmo traçado final de .cg-table / .cg-day-group / .cg-day-start do PCP.
    Isolado no FFO para não acumular os estilos anteriores da tabela. */
-.pm-report .pm-scroll{--ffo-indicator:250px;--ffo-unit:65px;--ffo-data:110px;max-height:510px}
+.pm-report .pm-scroll{--ffo-indicator:250px;--ffo-unit:65px;--ffo-data:110px;--ffo-summary:110px;max-height:510px}
 .pm-report .pm-scroll table{border-collapse:separate;border-spacing:0;table-layout:fixed;width:max-content;min-width:100%;font-family:"Geist Variable","Geist",ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:11px;font-variant-numeric:tabular-nums;color:var(--foreground);font-weight:400}
 .pm-report .pm-scroll th,.pm-report .pm-scroll td{padding:5px 9px;line-height:14px;text-align:center;border:0;border-bottom:1px solid #e6ddd7;white-space:nowrap;box-sizing:border-box}
 .pm-report .pm-scroll thead th{border:0;border-bottom:1px solid #821b2b;background:var(--card);font-weight:700;padding:6px 9px}
@@ -10,6 +10,13 @@
 .pm-report .pm-scroll .pm-indicator-col{width:var(--ffo-indicator)}
 .pm-report .pm-scroll .pm-unit-col{width:var(--ffo-unit)}
 .pm-report .pm-scroll .pm-data-col{width:var(--ffo-data)}
+.pm-report .pm-scroll .pm-summary-col{width:var(--ffo-summary)}
+.pm-report .pm-scroll tr:not(.pm-section)>.pm-summary-mean,.pm-report .pm-scroll tr:not(.pm-section)>.pm-summary-total{position:sticky;z-index:2;width:var(--ffo-summary);min-width:var(--ffo-summary);max-width:var(--ffo-summary);background:var(--card);font-weight:600}
+.pm-report .pm-scroll tr:not(.pm-section)>.pm-summary-mean{right:var(--ffo-summary);border-left:1px solid #821b2b;box-shadow:-3px 0 5px #0000000c}
+.pm-report .pm-scroll tr:not(.pm-section)>.pm-summary-total{right:0}
+.pm-report .pm-scroll thead tr>.pm-summary-mean,.pm-report .pm-scroll thead tr>.pm-summary-total{z-index:5}
+.pm-report .pm-scroll tbody .pm-average>*{font-weight:600;color:var(--muted-foreground)}
+.pm-report .pm-scroll tbody .pm-average>th{padding:5px 9px;font-weight:600}
 .pm-report .pm-scroll thead .pm-period-cell{border-top:2px solid #8b2631;border-left:2px solid #8b2631;border-bottom:1px solid #821b2b}
 .pm-report .pm-scroll tbody .pm-period-cell{font-weight:600}
 .pm-report .pm-scroll thead .pm-band-0,.pm-report .pm-scroll tbody tr>.pm-band-0{background:var(--card,#fff)!important}
@@ -22,4 +29,4 @@
 .pm-allocation-note:empty{display:none}
 :root[data-theme=dark] .pm-report .pm-scroll th,:root[data-theme=dark] .pm-report .pm-scroll td{border-bottom-color:var(--border)}
 :root[data-theme=dark] .pm-report .pm-scroll .pm-section>th{background:#222e34;color:#b9cbd5}
-@media(max-width:767px){.pm-report .pm-scroll{--ffo-indicator:150px;--ffo-unit:45px;--ffo-data:100px}.pm-report .pm-scroll th,.pm-report .pm-scroll td{padding:5px 7px;font-size:11px}}
+@media(max-width:767px){.pm-report .pm-scroll{--ffo-indicator:125px;--ffo-unit:35px;--ffo-data:100px;--ffo-summary:54px}.pm-report .pm-scroll th,.pm-report .pm-scroll td{padding:5px 4px;font-size:11px}}

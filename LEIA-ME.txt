@@ -14,3 +14,12 @@ A aderência mantém os três produtos separados, tolerância ±5%, cores iguais
 Sub-relatórios: Ano, Mês, Semana, Dia, Produto; seleção múltipla; Dia/Semana/Mês; tabela inferior ordenável; maximizar/restaurar; fechar/Escape. Sem gráfico.
 Preservados D−1 no fuso America/Sao_Paulo, ocultação de dias sem produção, alocação de matéria-prima ao próximo dia com produção e indicação de saldos pendentes.
 Testes locais com API simulada: 1920/1440/1366/390px, expansão da altura, fórmulas e itens extras, ordem e nomes, unidade TON e foco exclusivo dos sub-relatórios. Nada publicado automaticamente.
+
+ATUALIZAÇÃO 16/12/2026 — MÉDIAS E TOTAIS
+Cabeçalho UM. TON permanece somente na coluna de unidade, retirado dos rótulos Total Produzido e Total Matéria-Prima.
+Colunas à direita: Média e Total, fixas como no Diário da Fábrica de Ração.
+Pesos: Média diária = soma / dias com valor válido; Total = soma dos pesos dos dias selecionados. Ausências excluídas e zeros informados incluídos. Exibição em TON.
+Linhas após cada total: Média dos Produtos e Média das Matérias-Primas. Cada célula de período é a média entre os itens com valor no período. A coluna Média dessas linhas é a média diária das médias entre itens; a coluna Total é a média dos totais dos itens selecionados, conforme os títulos das células.
+Indicadores: somente a coluna Média preenchida, usando a média aritmética dos percentuais diários válidos. Total fica vazio; não se somam percentuais. Os valores nas colunas de período conservam as fórmulas existentes.
+Ao clicar na média de um indicador, o detalhamento abre em visão diária para permitir a conferência.
+Filtros são respeitados. Somente frontend, sem mudança no SQL, API ou PCP. Validação com API simulada em 1920/1440/1366/390px, agrupamentos, colunas fixas e distinção entre zero e ausência.
