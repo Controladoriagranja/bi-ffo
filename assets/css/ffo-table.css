@@ -30,3 +30,10 @@
 :root[data-theme=dark] .pm-report .pm-scroll th,:root[data-theme=dark] .pm-report .pm-scroll td{border-bottom-color:var(--border)}
 :root[data-theme=dark] .pm-report .pm-scroll .pm-section>th{background:#222e34;color:#b9cbd5}
 @media(max-width:767px){.pm-report .pm-scroll{--ffo-indicator:125px;--ffo-unit:35px;--ffo-data:100px;--ffo-summary:54px}.pm-report .pm-scroll th,.pm-report .pm-scroll td{padding:5px 4px;font-size:11px}}
+
+/* Rótulos fortes; valores com peso normal, incluindo totais e médias. */
+.pm-report{--ffo-label-color:#000}
+:root[data-theme=dark] .pm-report{--ffo-label-color:var(--foreground)}
+.pm-report .pm-scroll thead th,.pm-report .pm-scroll tbody th{font-weight:700!important;color:var(--ffo-label-color)!important}
+.pm-report .pm-scroll tbody td{font-weight:400!important}
+.pm-report .pm-scroll tbody .pm-average>td{color:var(--foreground)}

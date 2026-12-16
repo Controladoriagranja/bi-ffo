@@ -46,4 +46,6 @@
 :root[data-theme=dark] .pm-report td.ffo-orange{color:#ffa45b}
 :root[data-theme=dark] .pm-report td.ffo-bad{color:#ff777f}
 .ffo-fact-sort:focus-visible{outline:2px solid var(--primary);outline-offset:3px}
+.pm-report .ffo-sub-scroll thead th,.pm-report .ffo-sub-scroll tbody th{font-weight:700;color:var(--ffo-label-color)}
+.pm-report .ffo-sub-scroll tbody td{font-weight:400}
 @media(max-width:767px){.ffo-sub-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.ffo-sub-filters>.pm-filter-field{width:auto}.ffo-sub-filters>.pm-filter-field:nth-child(5){grid-column:1/-1}.ffo-sub-filter-actions{flex-wrap:wrap}.ffo-sub-filter-actions>.button{margin-left:auto}.ffo-sub-filters>.pm-filter-field:nth-child(even) .checkbox-multiselect-panel{left:auto;right:0}}
