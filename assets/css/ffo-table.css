@@ -76,3 +76,5 @@
 
 .pm-report .pm-period-flags label{padding:0;min-width:0;border-radius:6px;background:transparent;box-shadow:none}
 .pm-report .pm-period-flags label:has(input:checked){background:transparent;box-shadow:none}
+
+#plan .pm-stock-message>td{position:static;width:auto;white-space:normal;text-align:left;color:var(--muted-foreground);padding:12px}

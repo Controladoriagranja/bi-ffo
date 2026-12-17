@@ -46,7 +46,7 @@
     html+=rowMarkup(total,true,rows.length);
    }else if(type==='raw'&&phase==='ready')html+='<tr class="pm-empty"><td colspan="'+(columns.length+4)+'">Matéria-prima não disponível para os filtros selecionados.</td></tr>';
   }
-  if(columns.length){
+  if(columns.length&&(!group.length||group.some(g=>g!=='stock'))){
    html+='<tr class="pm-section"><th colspan="'+(columns.length+4)+'"><span>Indicadores de Desempenho</span></th></tr>';
    const planByDay=FfoIndicators.fromSnapshots(snapshots);
    detailContext={model,columns,planByDay,cutoff,mode};
@@ -69,7 +69,26 @@
     html+='<td class="pm-summary-mean '+(r.kind==='adherence'?FfoIndicators.adherenceBand(average):'')+'" title="Média aritmética dos percentuais diários válidos; vazios excluídos e zeros incluídos."><button type="button" class="ffo-detail-link" data-ffo-summary="mean" data-ffo-detail="'+r.kind+'"'+focus+'>'+(average===null?'—':fmt(average)+'%')+'</button></td><td class="pm-summary-total pm-not-applicable" aria-label="Total não se aplica a percentuais"></td></tr>';
    });
   }
-  if(!count)html='<tr class="pm-empty"><td colspan="'+(columns.length+4)+'">'+esc(phase==='loading'?'Consultando dados…':phase==='error'?'Não foi possível consultar os dados. Confira a mensagem acima.':'Nenhum registro para os filtros selecionados.')+'</td></tr>';
+  if(columns.length&&(!group.length||group.includes('stock'))){
+   const stock=FfoStock.build(snapshots,cutoff),rows=stock.rows.filter(r=>!search||key(r.code+' '+r.label).includes(search));
+   html+='<tr class="pm-section pm-stock-section"><th colspan="'+(columns.length+4)+'"><span>Estoque</span></th></tr>';
+   function stockRow(r,total=false){
+    const label=FfoIndicators.displayName((r.code?r.code+' — ':'')+r.label);
+    chartRows.push({key:'stock:'+(r.code||'total'),title:label,unit:'TON',days:selected,period:mode,aggregation:'last',daily:Object.fromEntries(selected.map(d=>[d,r.daily[d]==null?null:r.daily[d]/1000]))});
+    return '<tr class="'+(total?'pm-total':'pm-product')+' pm-stock-row"><th scope="row">'+esc(label)+'</th><td>TON</td>'+columns.map(c=>{
+     const day=c.days.at(-1),source=r.sourceDates?.[day],title='Saldo Atual do último movimento até '+dateLabel(day)+(source&&source!==day?' (sem movimento neste dia; saldo de '+dateLabel(source)+')':'')+'. Saldos não são somados entre datas.';
+     return '<td class="pm-period-cell" title="'+esc(title)+'">'+weight(FfoStock.closing(r,c.days))+'</td>';
+    }).join('')+'<td class="pm-summary-mean" title="Média dos saldos diários conhecidos dos dias selecionados.">'+weight(mean(selected.map(d=>r.daily[d])))+'</td><td class="pm-summary-total" title="Saldo final do último dia selecionado; não soma os saldos entre datas.">'+weight(FfoStock.closing(r,selected))+'</td></tr>';
+   }
+   rows.forEach(r=>{html+=stockRow(r);count++;});
+   if(rows.length){
+    const total={code:'',label:'Total do Estoque',daily:{}};
+    for(const day of selected){const values=rows.map(r=>r.daily[day]);total.daily[day]=values.every(v=>typeof v==='number'&&Number.isFinite(v))?sum(values):null;}
+    html+=stockRow(total,true);
+   }
+   if(stock.status==='indisponivel'||!rows.length)html+='<tr class="pm-stock-message"><td colspan="'+(columns.length+4)+'" role="status">'+(stock.status==='indisponivel'?'Estoque indisponível em um ou mais períodos. Confira a versão da API e as permissões de leitura do estoque.':search?'Nenhum produto de estoque para a pesquisa.':'Sem estoque disponível para os filtros selecionados.')+'</td></tr>';
+  }
+  if(!count&&!columns.length)html='<tr class="pm-empty"><td colspan="'+(columns.length+4)+'">'+esc(phase==='loading'?'Consultando dados…':phase==='error'?'Não foi possível consultar os dados. Confira a mensagem acima.':'Nenhum registro para os filtros selecionados.')+'</td></tr>';
   table.querySelector('tbody').innerHTML=html;table.querySelector('tfoot').innerHTML='';
   table.querySelectorAll('tbody tr.pm-product,tbody tr.pm-total').forEach((row,i)=>window.DiarioGraficos?.bind(row,chartRows[i]));window.DiarioGraficos?.finish();
   fitColumns();
@@ -104,6 +123,6 @@
  $('theme').onclick=()=>{document.documentElement.dataset.theme=document.documentElement.dataset.theme==='dark'?'light':'dark';document.dispatchEvent(new Event('dashboard:theme-changed'));};
  new ResizeObserver(fitColumns).observe($('plan').closest('.pm-scroll'));
  new ResizeObserver(fitHeight).observe($('allocationNote'));window.addEventListener('resize',fitHeight);window.visualViewport?.addEventListener('resize',fitHeight);
- window.DiarioGraficos?.configure({snapshot:()=>({period:mode,filters:{grupo:vals('group'),ano:vals('year'),mes:vals('month'),dia:vals('day').map(d=>String(Number(d.slice(8))))},options:{grupo:[{value:'industry',label:'Produção'},{value:'raw',label:'Matéria-prima'}],ano:[...new Set(catalog.map(p=>String(p.ano)))],mes:[...new Set(catalog.map(p=>Number(p.mes)))].sort((a,b)=>a-b).map(m=>({value:String(m),label:monthName(m)})),dia:[...new Set(dates().map(d=>String(Number(d.slice(8)))))].sort((a,b)=>Number(a)-Number(b))}}),change:(filters,period)=>{for(const [id,k] of [['group','grupo'],['year','ano'],['month','mes']])$(id).value=filters[k]||'';const dayNumbers=PcpMulti.values(filters.dia);$('day').value=model.dates.filter(d=>dayNumbers.includes(String(Number(d.slice(8))))).join(',');mode=period;document.querySelector('[name="period"][value="'+mode+'"]').checked=true;load();},clear:()=>{$('clear').click();}});
+ window.DiarioGraficos?.configure({snapshot:()=>({period:mode,filters:{grupo:vals('group'),ano:vals('year'),mes:vals('month'),dia:vals('day').map(d=>String(Number(d.slice(8))))},options:{grupo:[{value:'industry',label:'Produção'},{value:'raw',label:'Matéria-prima'},{value:'stock',label:'Estoque'}],ano:[...new Set(catalog.map(p=>String(p.ano)))],mes:[...new Set(catalog.map(p=>Number(p.mes)))].sort((a,b)=>a-b).map(m=>({value:String(m),label:monthName(m)})),dia:[...new Set(dates().map(d=>String(Number(d.slice(8)))))].sort((a,b)=>Number(a)-Number(b))}}),change:(filters,period)=>{for(const [id,k] of [['group','grupo'],['year','ano'],['month','mes']])$(id).value=filters[k]||'';const dayNumbers=PcpMulti.values(filters.dia);$('day').value=model.dates.filter(d=>dayNumbers.includes(String(Number(d.slice(8))))).join(',');mode=period;document.querySelector('[name="period"][value="'+mode+'"]').checked=true;load();},clear:()=>{$('clear').click();}});
  load(true);
 })();
