@@ -34,3 +34,6 @@ Ao clicar na média de um indicador, o detalhamento abre em visão diária para 
 Filtros são respeitados. Somente frontend, sem mudança no SQL, API ou PCP. Validação com API simulada em 1920/1440/1366/390px, agrupamentos, colunas fixas e distinção entre zero e ausência.
 
 Atualização 17/12/2026: retiradas somente as linhas Média dos Produtos e Média das Matérias-Primas. Mantidas as colunas Média e Total à direita e os cálculos existentes.
+
+
+Design de 17/12/2026: tabela baseada no Diário da Fábrica de Ração: fonte 12px, dados regulares, totais em negrito, grupos azul-cinza, grade fina, Indicador/UM fixos à esquerda e Média/Total à direita. Ícones abrem evolução com filtros sincronizados e rolagem nativa. Detalhamentos de aderência/rendimento mantidos, sem aba Gráfico. Fórmulas, API e SQL preservados.
