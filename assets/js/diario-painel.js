@@ -44,8 +44,6 @@
     for(const d of selected)total.daily[d]=sum(rows.map(r=>r.daily[d]));
     if(type==='industry'&&!search&&snapshots.length===1)total.original=[{row:snapshots[0].industry.find(r=>r.totalRow)}];
     html+=rowMarkup(total,true,rows.length);
-    const dailyItemMeans=selected.map(d=>mean(rows.map(r=>r.daily[d]))),itemTotalMean=mean(rows.map(r=>sum(selected.map(d=>r.daily[d]))));
-    html+='<tr class="pm-average pm-row-'+(rows.length+1)%2+'" data-average-section="'+type+'"><th scope="row">'+(type==='industry'?'Média dos Produtos':'Média das Matérias-Primas')+'</th><td>TON</td>'+columns.map((c,i)=>'<td class="pm-period-cell pm-band-'+i%2+'" title="Média entre os itens com valor neste período; vazios excluídos e zeros incluídos.">'+weight(mean(rows.map(r=>sum(c.days.map(d=>r.daily[d])))))+'</td>').join('')+'<td class="pm-summary-mean" title="Média diária das médias entre os itens.">'+weight(mean(dailyItemMeans))+'</td><td class="pm-summary-total" title="Média dos totais dos itens no período selecionado.">'+weight(itemTotalMean)+'</td></tr>';
    }else if(type==='raw'&&phase==='ready')html+='<tr class="pm-empty"><td colspan="'+(columns.length+4)+'">Matéria-prima não disponível para os filtros selecionados.</td></tr>';
   }
   if(columns.length){

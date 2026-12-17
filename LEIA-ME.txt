@@ -32,3 +32,5 @@ Linhas após cada total: Média dos Produtos e Média das Matérias-Primas. Cada
 Indicadores: somente a coluna Média preenchida, usando a média aritmética dos percentuais diários válidos. Total fica vazio; não se somam percentuais. Os valores nas colunas de período conservam as fórmulas existentes.
 Ao clicar na média de um indicador, o detalhamento abre em visão diária para permitir a conferência.
 Filtros são respeitados. Somente frontend, sem mudança no SQL, API ou PCP. Validação com API simulada em 1920/1440/1366/390px, agrupamentos, colunas fixas e distinção entre zero e ausência.
+
+Atualização 17/12/2026: retiradas somente as linhas Média dos Produtos e Média das Matérias-Primas. Mantidas as colunas Média e Total à direita e os cálculos existentes.
