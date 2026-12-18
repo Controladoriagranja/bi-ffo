@@ -9,6 +9,7 @@
    if(stock?.contrato!=='ffo-estoque-v1'||stock.status==='indisponivel'){unavailable=true;continue;}
    available=true;
    for(const line of stock.linhas||[]){
+    if(Number(line.codigo)===500)continue;
     const code=String(line.codigo),row=rows.get(code)||{code,label:line.descricao,unit:'KG',daily:{},sourceDates:{}};
     row.label=line.descricao;
     for(const [day,value] of Object.entries(line.valores||{})){
