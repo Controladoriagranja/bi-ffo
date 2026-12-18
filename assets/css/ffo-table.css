@@ -78,3 +78,8 @@
 .pm-report .pm-period-flags label:has(input:checked){background:transparent;box-shadow:none}
 
 #plan .pm-stock-message>td{position:static;width:auto;white-space:normal;text-align:left;color:var(--muted-foreground);padding:12px}
+
+/* Media/Total mesclados: divisoria externa e largura das duas colunas preservadas. */
+.diary-summary-merged{position:sticky!important;right:0!important;width:calc(2 * var(--summary-width,110px))!important;text-align:center!important;border-left:1px solid var(--primary)!important;z-index:2}
+.diary-indicator-bold>*,.diary-indicator-bold button{font-weight:700!important}
+#plan tr.diary-merged-row>.pm-period-cell:nth-last-child(2){position:static;right:auto;width:var(--ffo-data);box-shadow:none;border-left:0}

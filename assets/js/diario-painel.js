@@ -2,7 +2,7 @@
 'use strict';
 (()=>{
  const $=id=>document.getElementById(id),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
- const fmt=v=>typeof v==='number'&&Number.isFinite(v)?v.toLocaleString('pt-BR',{maximumFractionDigits:2}):'—';
+ const fmt=DiarioPresentation.number;
  const vals=id=>PcpMulti.values($(id).value),key=v=>String(v??'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
  const monthName=m=>new Date(Date.UTC(2026,m-1,1)).toLocaleDateString('pt-BR',{month:'long',timeZone:'UTC'});
  const dateLabel=d=>d.split('-').reverse().join('/');
@@ -19,7 +19,7 @@
  function aggregateRows(type,allowed){return model[type].filter(r=>Object.keys(r.daily).some(d=>allowed.has(d)));}
  function sum(values){const valid=values.filter(v=>typeof v==='number'&&Number.isFinite(v));return valid.length?valid.reduce((n,v)=>n+v,0):null;}
  function mean(values){const valid=values.filter(v=>typeof v==='number'&&Number.isFinite(v));return valid.length?valid.reduce((n,v)=>n+v,0)/valid.length:null;}
- const weight=v=>v===null?'—':(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:3});
+ const weight=v=>fmt(typeof v==='number'?v/1000:null);
  function fitColumns(){const table=$('plan'),scroll=table.closest('.pm-scroll'),style=getComputedStyle(scroll),indicator=parseFloat(style.getPropertyValue('--ffo-indicator')),unit=parseFloat(style.getPropertyValue('--ffo-unit')),summary=parseFloat(style.getPropertyValue('--ffo-summary'))||110,count=Math.max(1,table.querySelectorAll('thead .pm-period-cell').length),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');ctx.font='400 12px '+getComputedStyle(table).fontFamily;const natural=Math.max(84,...[...table.querySelectorAll('.pm-period-cell')].map(c=>ctx.measureText(c.textContent.trim()).width+24)),available=Math.max(0,scroll.clientWidth-indicator-unit-2*summary),slots=Math.max(1,Math.floor(available/natural)),width=Math.max(natural,available/Math.min(count,slots));scroll.style.setProperty('--ffo-data',width+'px');table.style.width=(indicator+unit+2*summary+count*width)+'px';}
  function fitHeight(){const scroll=$('plan').closest('.pm-scroll'),note=$('allocationNote'),height=window.visualViewport?.height||innerHeight,available=Math.max(180,height-scroll.getBoundingClientRect().top-note.getBoundingClientRect().height-42);scroll.style.maxHeight=Math.floor(available)+'px';}
  function render(){
@@ -58,10 +58,12 @@
     ...FfoIndicators.products.map(p=>({label:'Rendimento '+p.label,kind:'yield',product:p.code,formula:p.code==='378'?'Farinha Pena/Sangue ÷ (resíduos de penas + sangue) × 100.':'Produção do produto ÷ (resíduo de vísceras + demais matérias-primas, exceto penas e sangue) × 100.'})),
     {label:'Rendimento da produção',kind:'yield',product:'general',field:'yieldPercent',formula:'Média de pena/sangue e vísceras. Pena/sangue = farinha pena/sangue ÷ (resíduos de penas + sangue). Vísceras = média dos rendimentos de farinha de vísceras e óleo, ambos usando resíduos de vísceras e demais matérias-primas, exceto penas e sangue.'}
    ];
+   const indicatorOrder=['377','378','379','general','adherence'];
+   indicators.sort((a,b)=>indicatorOrder.indexOf(a.product||a.kind)-indicatorOrder.indexOf(b.product||b.kind));
    indicators.forEach((r,index)=>{
     const focus=r.product?' data-ffo-product="'+r.product+'"':'';
     chartRows.push({key:'indicator:'+r.kind+':'+(r.product||''),title:FfoIndicators.displayName(r.label),unit:'%',days:selected,period:mode,daily:Object.fromEntries(selected.map((d,i)=>[d,r.field?dailyIndicators[i][r.field]:dailyProductYields[i].find(p=>p.code===r.product).percent])),periodValue:days=>r.field?FfoIndicators.calculate(model,days,planByDay)[r.field]:FfoIndicators.yields(model,days).perProduct.find(p=>p.code===r.product).percent});
-    html+='<tr class="pm-product"><th scope="row" title="'+esc(r.formula)+'"><button type="button" class="ffo-detail-link" data-ffo-detail="'+r.kind+'"'+focus+'>'+esc(FfoIndicators.displayName(r.label))+'</button></th><td>%</td>'+columns.map((c,i)=>{
+    html+='<tr class="pm-product '+(r.product==='general'||r.kind==='adherence'?'diary-indicator-bold':'')+'"><th scope="row" title="'+esc(r.formula)+'"><button type="button" class="ffo-detail-link" data-ffo-detail="'+r.kind+'"'+focus+'>'+esc(FfoIndicators.displayName(r.label))+'</button></th><td>%</td>'+columns.map((c,i)=>{
      const result=calculated[i],v=r.field?result[r.field]:productYields[i].find(p=>p.code===r.product).percent,title=v===null?(r.field==='adherencePercent'?'Plano diário indisponível para calcular a aderência.':'Um ou mais produtos estão sem produção informada ou matéria-prima positiva para o cálculo.'):(r.field==='adherencePercent'?result.inside+' de '+result.planned+' produtos/dia; plano disponível em '+result.planDays+' de '+result.selectedDays+' dias. '+r.formula:r.formula);
      return '<td class="pm-period-cell '+(r.kind==='adherence'?FfoIndicators.adherenceBand(v):'')+'" title="'+esc(title)+'"><button type="button" class="ffo-detail-link" data-ffo-detail="'+r.kind+'"'+focus+' data-ffo-column="'+i+'">'+(v===null?'—':fmt(v)+'%')+'</button></td>';
     }).join('');
@@ -99,7 +101,7 @@
    if(stock.status==='indisponivel'||!rows.length)html+='<tr class="pm-stock-message"><td colspan="'+(columns.length+4)+'" role="status">'+(stock.status==='indisponivel'?'Estoque indisponível em um ou mais períodos. Confira a versão da API e as permissões de leitura do estoque.':search?'Nenhum produto de estoque para a pesquisa.':'Sem estoque disponível para os filtros selecionados.')+'</td></tr>';
   }
   if(!count&&!columns.length)html='<tr class="pm-empty"><td colspan="'+(columns.length+4)+'">'+esc(phase==='loading'?'Consultando dados…':phase==='error'?'Não foi possível consultar os dados. Confira a mensagem acima.':'Nenhum registro para os filtros selecionados.')+'</td></tr>';
-  table.querySelector('tbody').innerHTML=html;table.querySelector('tfoot').innerHTML='';
+  table.querySelector('tbody').innerHTML=html;DiarioPresentation.merge(table);table.querySelector('tfoot').innerHTML='';
   table.querySelectorAll('tbody tr.pm-product,tbody tr.pm-total').forEach((row,i)=>window.DiarioGraficos?.bind(row,chartRows[i]));window.DiarioGraficos?.finish();
   fitColumns();
   $('period').textContent=selected.length?dateLabel(selected[0])+' a '+dateLabel(selected.at(-1))+' · valores em TON · corte '+dateLabel(cutoff)+' (D−1)'+(vals('day').length||vals('week').length?' · totais dos dias filtrados':''):'';
