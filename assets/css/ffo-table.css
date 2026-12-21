@@ -83,3 +83,6 @@
 .diary-summary-merged{position:sticky!important;right:0!important;width:calc(2 * var(--summary-width,110px))!important;text-align:center!important;border-left:1px solid var(--primary)!important;z-index:2}
 .diary-indicator-bold>*,.diary-indicator-bold button{font-weight:700!important}
 #plan tr.diary-merged-row>.pm-period-cell:nth-last-child(2){position:static;right:auto;width:var(--ffo-data);box-shadow:none;border-left:0}
+
+/* Mesmo peso das linhas destacadas do relatório. */
+#plan tbody tr.pm-billing-row>th[scope=row],#plan tbody tr.pm-billing-row>td{font-weight:700}
