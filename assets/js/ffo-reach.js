@@ -46,7 +46,7 @@
             else if(a[sortKey]!=null&&b[sortKey]!=null)comparison=Number(a[sortKey])-Number(b[sortKey]);
             return comparison*(ascending?1:-1)||compareText(names[a.unidade],names[b.unidade])||compareText(a.produto,b.produto);
         });
-        const sortHeader=(key,label)=>`<th aria-sort="${key===sortKey?(ascending?'ascending':'descending'):'none'}"><button class="alcance-sort" data-sort="${key}">${label} ${key===sortKey?(ascending?'↑':'↓'):'↕'}</button></th>`;
+        const sortHeader=(key,label)=>`<th aria-sort="${key===sortKey?(ascending?'ascending':'descending'):'none'}"><button type="button" class="alcance-sort" data-sort="${key}" title="Ordenar por ${escape(label)}">${label} ${key===sortKey?(ascending?'↑':'↓'):'↕'}</button></th>`;
         const heads=periods.map(d=>`<th>${escape(period==='mes'?d.slice(5)+'/'+d.slice(0,4):br(d))}</th>`).join('');
         const summaries=[['media','Média diária'],['estoque','Saldo atual'],['alcance','Alcance (dias)'],['total','Faturamento total']];
         let rowIndex=0;
@@ -58,7 +58,7 @@
             }).join('');
             return `<tr class="alcance-product-row ${rowIndex++%2===0?'alcance-row-light':'alcance-row-alternate'}"><td>${escape(p.produto)}</td><th scope="row">${escape(p.descricao)}</th><td>${escape(names[p.unidade]||p.unidade)}</td><td>KG</td>${cells}${summaries.map(([k])=>`<td>${format(p[k])}</td>`).join('')}</tr>`;
         }).join('');
-        ui.table.innerHTML=products.length?`<table class="diario-alcance" style="width:100%;min-width:calc(var(--code-width) + var(--indicator-width) + var(--company-width) + var(--unit-width) + 4 * var(--summary-width) + ${periods.length*120}px)"><colgroup><col style="width:var(--code-width)"><col style="width:var(--indicator-width)"><col style="width:var(--company-width)"><col style="width:var(--unit-width)">${periods.map(()=>'<col>').join('')}${summaries.map(()=>'<col style="width:var(--summary-width)">').join('')}</colgroup><thead><tr>${sortHeader('produto','Código')}${sortHeader('descricao','Produto')}${sortHeader('unidade','Unidade')}<th>UN</th>${heads}${summaries.map(([k,l])=>sortHeader(k,l)).join('')}</tr></thead><tbody>${body}</tbody></table>`:'<p>Nenhum produto encontrado.</p>';
+        ui.table.innerHTML=products.length?`<table class="diario-alcance" style="width:100%;min-width:calc(var(--code-width) + var(--indicator-width) + var(--company-width) + var(--unit-width) + 4 * var(--summary-width) + ${periods.length*120}px)"><colgroup><col style="width:var(--code-width)"><col style="width:var(--indicator-width)"><col style="width:var(--company-width)"><col style="width:var(--unit-width)">${periods.map(()=>'<col>').join('')}${summaries.map(()=>'<col style="width:var(--summary-width)">').join('')}</colgroup><thead><tr>${sortHeader('produto','Código')}${sortHeader('descricao','Matéria-prima')}${sortHeader('unidade','Unidade')}<th>UN</th>${heads}${summaries.map(([k,l])=>sortHeader(k,l)).join('')}</tr></thead><tbody>${body}</tbody></table>`:'<p>Nenhum produto encontrado.</p>';
         requestAnimationFrame(()=>{ui.table.scrollLeft=ui.table.scrollWidth;});
     }
     function updateHeader(value, token) {
