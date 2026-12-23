@@ -4,6 +4,8 @@
     const names = {FFO:'FFO'};let active=false;const productionCard=document.querySelector('.pm-main'),reachCard=document.querySelector('.ffo-reach-main');
     const labels = {faturamento: 'Faturamento', estoque: 'Estoque', alcance: 'Alcance'};
     const format = v => v == null ? '—' : Number(v).toLocaleString('pt-BR', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+    const valid = v => v != null && v !== '' && Number.isFinite(Number(v));
+    const calculable = r => valid(r.alcance) && valid(r.estoque) && valid(r.media_diaria);
     const escape = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const today = () => new Intl.DateTimeFormat('en-CA', {timeZone:'America/Sao_Paulo',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
     const br = d => d.split('-').reverse().join('/');
@@ -27,12 +29,12 @@
         const dates=[...new Set(rows.map(r=>r.dia))].sort();
         const periods=[...new Set(dates.map(bucket))];
         const products=[...groups.values()]
-            .filter(p=>p.days.some(r=>r.alcance!=null && r.alcance!=='' && Number.isFinite(Number(r.alcance))))
+            .filter(p=>p.days.some(calculable))
             .map(p=>{
             p.days.sort((a,b)=>a.dia.localeCompare(b.dia));
-            const last=p.days.at(-1);
+            const last=p.days.findLast(calculable);
             const total=p.days.reduce((s,r)=>s+Number(r.faturamento||0),0);
-            return {...p, media:last.media_diaria, estoque:last.estoque, alcance:last.alcance, total};
+            return {...p, referencia:last.dia, media:last.media_diaria, estoque:last.estoque, alcance:last.alcance, total};
         });
         const compareText=(a,b)=>String(a??'').localeCompare(String(b??''),'pt-BR',{numeric:true,sensitivity:'base'});
         products.sort((a,b)=>{
@@ -53,12 +55,15 @@
         const body=products.map(p=>{
             const cells=periods.map(key=>{
                 const ds=p.days.filter(r=>bucket(r.dia)===key);
-                const value=view==='faturamento'?(ds.some(r=>r.faturamento!=null)?ds.reduce((s,r)=>s+Number(r.faturamento||0),0):null):ds.at(-1)?.[view];
-                return `<td>${format(value)}</td>`;
+                const source=view==='alcance'?ds.findLast(calculable):ds.findLast(r=>valid(r.estoque));
+                const value=view==='faturamento'?(ds.some(r=>valid(r.faturamento))?ds.reduce((s,r)=>s+Number(r.faturamento||0),0):null):source?.[view];
+                return `<td${view!=='faturamento'&&source?' title="Base disponível em '+br(source.dia)+'"':''}>${format(value)}</td>`;
             }).join('');
-            return `<tr class="alcance-product-row ${rowIndex++%2===0?'alcance-row-light':'alcance-row-alternate'}"><td>${escape(p.produto)}</td><th scope="row">${escape(p.descricao)}</th><td>KG</td>${cells}${summaries.map(([k])=>`<td>${format(p[k])}</td>`).join('')}</tr>`;
+            return `<tr class="alcance-product-row ${rowIndex++%2===0?'alcance-row-light':'alcance-row-alternate'}"><td>${escape(p.produto)}</td><th scope="row">${escape(p.descricao)}</th><td>KG</td>${cells}${summaries.map(([k])=>`<td title="${k==='total'?'Soma do faturamento disponível no intervalo':'Última base calculável do produto: '+br(p.referencia)}">${format(p[k])}</td>`).join('')}</tr>`;
         }).join('');
         ui.table.innerHTML=products.length?`<table class="diario-alcance" style="width:100%;min-width:calc(var(--code-width) + var(--indicator-width) + var(--unit-width) + 4 * var(--summary-width) + ${periods.length*120}px)"><colgroup><col style="width:var(--code-width)"><col style="width:var(--indicator-width)"><col style="width:var(--unit-width)">${periods.map(()=>'<col>').join('')}${summaries.map(()=>'<col style="width:var(--summary-width)">').join('')}</colgroup><thead><tr>${sortHeader('produto','Código')}${sortHeader('descricao','Matéria-prima')}<th>UN</th>${heads}${summaries.map(([k,l])=>sortHeader(k,l)).join('')}</tr></thead><tbody>${body}</tbody></table>`:'<p>Nenhum produto encontrado.</p>';
+        const refs=[...new Set(products.map(p=>p.referencia))].sort();
+        ui.status.textContent=refs.length===1?'Resumo com base disponível em '+br(refs[0])+' · Vendas até D−1':refs.length?'Resumos pela última base calculável de cada produto · '+br(refs[0])+' a '+br(refs.at(-1)):'Nenhum produto com alcance calculável nos dados disponíveis.';
         requestAnimationFrame(()=>{ui.table.scrollLeft=ui.table.scrollWidth;});
     }
     function updateHeader(value, token) {
@@ -78,7 +83,7 @@
             const result=await apiGet('/api/portal/fabrica_racao/plano-manual',{alcance:true,inicio:ui.start.value,fim:ui.end.value},{silent:true,signal:controller.signal});
             if(token!==sequence)return;
             if(!result.ok||result.contrato!=='ffo-alcance-v1'||!Array.isArray(result.dados))throw Error('Resposta incompleta.');
-            rows=result.dados;render();refreshHeader(result,token);ui.status.textContent='Vendas até D−1 · Estoque conforme carga de cada dia';
+            rows=result.dados;render();refreshHeader(result,token);
         }catch(e){if(token===sequence&&e.name!=='AbortError'){ui.status.textContent=e.message||'Consulta indisponível. Instale a API e o SQL de Alcance FFO.';ui.table.replaceChildren();}}
     }
     reset();
