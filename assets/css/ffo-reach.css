@@ -214,3 +214,9 @@ body.pm-report[data-ffo-view="alcance"]{height:100dvh;min-height:0;overflow:hidd
 @media(max-width:600px){.pm-report .pm-filter-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.ffo-view-switch{grid-column:1/-1}.pm-report[data-ffo-view="alcance"] .ffo-reach-main th,.pm-report[data-ffo-view="alcance"] .ffo-reach-main td{font-size:11px}}
 
 .ffo-reach-main thead th,.ffo-reach-main .alcance-sort{white-space:normal!important;overflow-wrap:normal}
+
+/* Alcance FFO: Código | Matéria-prima | UN, sem empresa repetida. */
+#alcanceTabela .diario-alcance tr>:nth-child(3){position:sticky;left:calc(var(--code-width) + var(--indicator-width));width:var(--unit-width);border-right:1px solid var(--primary);box-shadow:3px 0 5px #0000000c;z-index:2}
+#alcanceTabela .diario-alcance tr>:nth-child(4){position:static;left:auto;width:auto;box-shadow:none;border-right:1px solid var(--border)}
+#alcanceTabela .diario-alcance thead tr>:nth-child(3){position:sticky;top:0;z-index:5}
+#alcanceTabela .diario-alcance thead tr>:nth-child(4){position:sticky;top:0;left:auto;z-index:4}
