@@ -36,6 +36,14 @@
             const total=p.days.reduce((s,r)=>s+Number(r.faturamento||0),0);
             return {...p, referencia:last.dia, media:last.media_diaria, estoque:last.estoque, alcance:last.alcance, total};
         });
+        if(view==='alcance')for(const product of products){
+            const sums=periods.map(key=>{
+                const values=product.days.filter(r=>bucket(r.dia)===key&&r.faturamento!=null&&r.faturamento!==''&&Number.isFinite(Number(r.faturamento))).map(r=>Number(r.faturamento));
+                return values.length?values.reduce((a,b)=>a+b,0):null;
+            }).filter(value=>value!=null);
+            product.media=sums.length?sums.reduce((a,b)=>a+b,0)/sums.length:null;
+            product.total=sums.length?sums.reduce((a,b)=>a+b,0):null;
+        }
         const compareText=(a,b)=>String(a??'').localeCompare(String(b??''),'pt-BR',{numeric:true,sensitivity:'base'});
         products.sort((a,b)=>{
             if(a[sortKey]==null || b[sortKey]==null){
@@ -50,13 +58,13 @@
         });
         const sortHeader=(key,label)=>`<th aria-sort="${key===sortKey?(ascending?'ascending':'descending'):'none'}"><button type="button" class="alcance-sort" data-sort="${key}" title="Ordenar por ${escape(label)}">${label} ${key===sortKey?(ascending?'↑':'↓'):'↕'}</button></th>`;
         const heads=periods.map(d=>`<th>${escape(period==='mes'?d.slice(5)+'/'+d.slice(0,4):br(d))}</th>`).join('');
-        const summaries=[['media','Média diária'],['estoque','Saldo atual'],['alcance','Alcance (dias)'],['total','Faturamento total']];
+        const summaries=view==='alcance'?[['media','Média (kg/'+({dia:'dia',semana:'semana',mes:'mês'}[period])+')'],['estoque','Saldo atual (kg)'],['alcance','Alcance (dias)'],['total','Cons. Total (kg)']]:[['media','Média diária'],['estoque','Saldo atual'],['alcance','Alcance (dias)'],['total','Faturamento total']];
         let rowIndex=0;
         const body=products.map(p=>{
             const cells=periods.map(key=>{
                 const ds=p.days.filter(r=>bucket(r.dia)===key);
                 const source=view==='alcance'?ds.findLast(calculable):ds.findLast(r=>valid(r.estoque));
-                const value=view==='faturamento'?(ds.some(r=>valid(r.faturamento))?ds.reduce((s,r)=>s+Number(r.faturamento||0),0):null):source?.[view];
+                const value=(view==='faturamento'||view==='alcance')?(ds.some(r=>valid(r.faturamento))?ds.reduce((s,r)=>s+Number(r.faturamento||0),0):null):source?.[view];
                 return `<td${view!=='faturamento'&&source?' title="Base disponível em '+br(source.dia)+'"':''}>${format(value)}</td>`;
             }).join('');
             return `<tr class="alcance-product-row ${rowIndex++%2===0?'alcance-row-light':'alcance-row-alternate'}"><td>${escape(p.produto)}</td><th scope="row">${escape(p.descricao)}</th><td>KG</td>${cells}${summaries.map(([k])=>`<td title="${k==='total'?'Soma do faturamento disponível no intervalo':'Última base calculável do produto: '+br(p.referencia)}">${format(p[k])}</td>`).join('')}</tr>`;
