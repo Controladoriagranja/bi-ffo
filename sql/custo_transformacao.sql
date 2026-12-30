@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS ffo.custo_transformacao_mensal(empresa text NOT NULL,unidade text NOT NULL,mes date NOT NULL,producao_kg numeric NOT NULL CHECK(producao_kg>0),custos jsonb NOT NULL,custo_total numeric NOT NULL,arquivo text NOT NULL,sha256 text NOT NULL,carregado_em timestamptz NOT NULL DEFAULT now(),PRIMARY KEY(empresa,unidade,mes),CHECK(empresa='12' AND unidade='1'));

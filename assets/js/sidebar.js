@@ -6,6 +6,7 @@
     const current = location.pathname.endsWith("/plano-producao-manual.html") ? "plano-manual" : document.body.dataset.page || "";
 
     const items = [
+        { id: "custo-transformacao", accessId: "diario-fabrica", label: "Custo de Transformação", href: "custo-transformacao.html" },
         { id: "plano-manual", accessId: "diario-fabrica", label: "Diário da Indústria", href: "plano-producao-manual.html" }
     ];
 

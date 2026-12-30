@@ -6,6 +6,7 @@ window.FactoryPageAccess = (() => {
     const error = new Error(message); error.status=status; error.code='FACTORY_PAGE_ACCESS'; return error;
   }
   function currentPage() {
+    if (document.body?.dataset.page==='custo-transformacao') return 'diario-fabrica';
     if (document.body?.dataset.page) return document.body.dataset.page;
     const file=location.pathname.split('/').pop();
     return ({'consumo-medio-racao.html':'consumo-racao','producao-formula-realizado.html':'producao-formula',
