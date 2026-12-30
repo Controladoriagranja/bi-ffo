@@ -91,3 +91,6 @@ body[data-page="custo-transformacao"]{height:auto;overflow:auto}
 .cost-filters .button,.cost-filters .cost-mode{flex-shrink:0;white-space:nowrap}
 
 .cost-comparison thead tr:nth-child(3) th{top:46px;font-size:11px}.cost-comparison thead tr:first-child th:first-child{z-index:5}.cost-comparison thead tr:nth-child(2) th{top:23px}
+
+/* Divisões contínuas, inclusive nas células de quantidade que abrangem duas colunas. */
+.cost-comparison tbody td{border-right:1px solid var(--border)}
